@@ -367,12 +367,20 @@ export default function LandingPage() {
                         </p>
                       </div>
 
-                      {/* Bigger Fitting Feature Illustration */}
+                      {/* Bigger Fitting Feature Illustration with Faded Borders */}
                       <div className="w-full lg:w-[54%] flex items-center justify-center">
                         <img
                           src={getAssetUrl(feature.image)}
                           alt={feature.imageAlt}
-                          className="w-full max-h-[440px] sm:max-h-[480px] object-contain"
+                          style={{
+                            maskImage:
+                              "linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%)",
+                            WebkitMaskImage:
+                              "linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%)",
+                            maskComposite: "intersect",
+                            WebkitMaskComposite: "source-in",
+                          }}
+                          className="w-auto max-w-full max-h-[420px] sm:max-h-[460px] object-contain"
                         />
                       </div>
                     </div>
