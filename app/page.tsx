@@ -380,7 +380,7 @@ export default function LandingPage() {
                             maskComposite: "intersect",
                             WebkitMaskComposite: "source-in",
                           }}
-                          className="w-auto max-w-full max-h-[420px] sm:max-h-[460px] object-contain"
+                          className="w-auto max-w-full max-h-[420px] sm:max-h-[460px] object-contain rounded-3xl"
                         />
                       </div>
                     </div>
