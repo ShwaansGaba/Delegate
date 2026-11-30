@@ -58,6 +58,65 @@ const FEATURES = [
   },
 ];
 
+const WAVE_PATHS = [
+  {
+    fill: "M0,38 C240,10 480,66 720,38 C960,10 1200,62 1440,34 L1440,80 L0,80 Z",
+    line: "M0,38 C240,10 480,66 720,38 C960,10 1200,62 1440,34",
+  },
+  {
+    fill: "M0,30 C320,68 640,8 960,42 C1160,62 1320,22 1440,36 L1440,80 L0,80 Z",
+    line: "M0,30 C320,68 640,8 960,42 C1160,62 1320,22 1440,36",
+  },
+  {
+    fill: "M0,44 C260,14 540,58 840,26 C1080,4 1280,54 1440,30 L1440,80 L0,80 Z",
+    line: "M0,44 C260,14 540,58 840,26 C1080,4 1280,54 1440,30",
+  },
+];
+
+function WavyDottedDivider({
+  topColor,
+  bottomColor,
+  variant = 0,
+}: {
+  topColor: string;
+  bottomColor: string;
+  variant?: number;
+}) {
+  const wave = WAVE_PATHS[variant % WAVE_PATHS.length];
+  return (
+    <div
+      style={{ backgroundColor: topColor }}
+      className="w-full overflow-hidden leading-none select-none"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 1440 80"
+        preserveAspectRatio="none"
+        className="w-full h-12 sm:h-16 block"
+      >
+        <path d={wave.fill} fill={bottomColor} />
+        <path
+          d={wave.line}
+          fill="none"
+          stroke="#1560BD"
+          strokeOpacity="0.32"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray="2 12"
+          className="animate-dash-flow"
+        />
+      </svg>
+    </div>
+  );
+}
+
+const BG_CURVES = [
+  "M-80,80 C280,220 560,10 960,140 C1220,225 1380,90 1520,170",
+  "M1520,90 C1120,250 760,20 340,180 C120,260 -40,110 -100,190",
+  "M-80,190 C320,40 680,270 1080,110 C1280,30 1420,180 1520,120",
+  "M1520,170 C1140,20 740,240 320,90 C110,15 -40,190 -100,120",
+];
+
 export default function LandingPage() {
   const router = useRouter();
   const { user } = useApp();
@@ -234,10 +293,11 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================
-          SECTION 2: FEATURES TAB (ONE-BY-ONE FEATURE DIVS)
+          SECTION 2: FEATURES TAB (FULL-WIDTH SECTIONS + WAVY DOTTED DIVIDERS)
       ======================================================== */}
-      <section id="features" className="bg-[#F8FBFF] text-[#0B1B33] py-20 sm:py-28 border-t border-b border-[#D6E6F9]">
-        <div className="max-w-6xl mx-auto px-6">
+      <section id="features" className="relative bg-[#F2F7FE] text-[#0B1B33] overflow-hidden">
+        {/* Features Section Header */}
+        <div className="relative z-10 max-w-6xl mx-auto px-6 pt-20 sm:pt-28 pb-12 sm:pb-16">
           <ScrollPop>
             <div className="max-w-3xl">
               <h2 className="font-heading font-extrabold text-4xl sm:text-5xl text-[#0B1B33] tracking-tight">
@@ -248,44 +308,85 @@ export default function LandingPage() {
               </p>
             </div>
           </ScrollPop>
+        </div>
 
-          <div className="mt-14 sm:mt-20 space-y-12 sm:space-y-16">
-            {FEATURES.map((feature, index) => (
-              <ScrollPop key={feature.id} delayMs={index * 70}>
+        {/* One-by-One Full-Width Feature Sections */}
+        <div className="relative z-10">
+          {FEATURES.map((feature, index) => {
+            const prevColor = index === 0 ? "#F2F7FE" : FEATURES[index - 1].bgColor;
+            const bgCurve = BG_CURVES[index % BG_CURVES.length];
+            return (
+              <React.Fragment key={feature.id}>
+                <WavyDottedDivider
+                  topColor={prevColor}
+                  bottomColor={feature.bgColor}
+                  variant={index}
+                />
+
                 <div
                   style={{ backgroundColor: feature.bgColor }}
-                  className={`rounded-3xl border border-[#C6DCF7] overflow-hidden flex flex-col ${
-                    feature.reverse ? "lg:flex-row-reverse" : "lg:flex-row"
-                  } items-center`}
+                  className="relative w-full py-14 sm:py-20 overflow-hidden"
                 >
-                  {/* Feature Copy */}
-                  <div className="flex-1 p-8 sm:p-12 lg:p-14">
-                    <div className="font-heading font-extrabold text-2xl text-[#1560BD]">
-                      {feature.number}
-                    </div>
-                    <h3 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#0B1B33] mt-3 leading-tight">
-                      {feature.title}
-                    </h3>
-                    <p className="text-base sm:text-lg text-[#1F3554] mt-4 leading-relaxed">
-                      {feature.description}
-                    </p>
-                    <p className="text-base font-heading font-bold text-[#1560BD] mt-6 pt-5 border-t border-[#1560BD]/20">
-                      {feature.note}
-                    </p>
-                  </div>
-
-                  {/* Feature Illustration */}
-                  <div className="w-full lg:w-[48%] flex items-center justify-center p-4 sm:p-6 lg:p-8">
-                    <img
-                      src={getAssetUrl(feature.image)}
-                      alt={feature.imageAlt}
-                      className="w-full max-h-[380px] object-contain rounded-2xl"
+                  {/* Large, low-opacity light-blue curvy dashed line in the background */}
+                  <svg
+                    className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+                    viewBox="0 0 1440 320"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d={bgCurve}
+                      fill="none"
+                      stroke="#4E95EE"
+                      strokeOpacity="0.22"
+                      strokeWidth="4"
+                      strokeDasharray="22 16"
+                      strokeLinecap="round"
                     />
-                  </div>
+                  </svg>
+
+                  <ScrollPop delayMs={60}>
+                    <div
+                      className={`relative z-10 max-w-6xl mx-auto px-6 flex flex-col ${
+                        feature.reverse ? "lg:flex-row-reverse" : "lg:flex-row"
+                      } items-center gap-10 lg:gap-14`}
+                    >
+                      {/* Feature Copy */}
+                      <div className="flex-1 lg:max-w-[46%]">
+                        <div className="font-heading font-extrabold text-2xl text-[#1560BD]">
+                          {feature.number}
+                        </div>
+                        <h3 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-[#0B1B33] mt-3 leading-tight">
+                          {feature.title}
+                        </h3>
+                        <p className="text-base sm:text-lg text-[#1F3554] mt-5 leading-relaxed">
+                          {feature.description}
+                        </p>
+                        <p className="text-base font-heading font-bold text-[#1560BD] mt-6 pt-5 border-t border-[#1560BD]/20">
+                          {feature.note}
+                        </p>
+                      </div>
+
+                      {/* Bigger Fitting Feature Illustration */}
+                      <div className="w-full lg:w-[54%] flex items-center justify-center">
+                        <img
+                          src={getAssetUrl(feature.image)}
+                          alt={feature.imageAlt}
+                          className="w-full max-h-[440px] sm:max-h-[480px] object-contain"
+                        />
+                      </div>
+                    </div>
+                  </ScrollPop>
                 </div>
-              </ScrollPop>
-            ))}
-          </div>
+              </React.Fragment>
+            );
+          })}
+
+          <WavyDottedDivider
+            topColor={FEATURES[FEATURES.length - 1].bgColor}
+            bottomColor="#FFFFFF"
+            variant={2}
+          />
         </div>
       </section>
 

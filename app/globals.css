@@ -28,6 +28,16 @@ html {
   scroll-behavior: smooth;
 }
 
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+.animate-dash-flow {
+  animation: dashFlow 7s linear infinite;
+}
+
 /* Dynamic Theme Classes */
 .theme-bg-primary {
   background-color: var(--un-blue, #1560BD) !important;
