@@ -374,7 +374,7 @@ export default function LandingPage() {
                           src={getAssetUrl(feature.image)}
                           alt={feature.imageAlt}
                           style={{
-                            borderRadius: "80%",
+                            borderRadius: "15%",
                             maskImage:
                               "linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%)",
                             WebkitMaskImage:
