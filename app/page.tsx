@@ -374,6 +374,7 @@ export default function LandingPage() {
                           src={getAssetUrl(feature.image)}
                           alt={feature.imageAlt}
                           style={{
+                            borderRadius: "80%",
                             maskImage:
                               "linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%)",
                             WebkitMaskImage:
@@ -381,7 +382,7 @@ export default function LandingPage() {
                             maskComposite: "intersect",
                             WebkitMaskComposite: "source-in",
                           }}
-                          className="w-auto max-w-full max-h-[420px] sm:max-h-[460px] object-contain rounded-3xl"
+                          className="w-auto max-w-full max-h-[420px] sm:max-h-[460px] object-contain"
                         />
                       </div>
                     </div>
