@@ -38,6 +38,16 @@ html {
   animation: dashFlow 7s linear infinite;
 }
 
+@keyframes dashFlowReverse {
+  to {
+    stroke-dashoffset: 76;
+  }
+}
+
+.animate-dash-flow-reverse {
+  animation: dashFlowReverse 18s linear infinite;
+}
+
 /* Dynamic Theme Classes */
 .theme-bg-primary {
   background-color: var(--un-blue, #1560BD) !important;

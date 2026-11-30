@@ -342,6 +342,7 @@ export default function LandingPage() {
                       strokeWidth="4"
                       strokeDasharray="22 16"
                       strokeLinecap="round"
+                      className="animate-dash-flow-reverse"
                     />
                   </svg>
 
