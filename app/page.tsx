@@ -7,6 +7,57 @@ import { useApp } from "@/lib/AppContext";
 import { ScrollPop } from "@/components/ui/ScrollPop";
 import { getAssetUrl } from "@/lib/registrationLinks";
 
+const FEATURES = [
+  {
+    id: "no-spreadsheets",
+    number: "01",
+    title: "Kill the midnight spreadsheet chaos",
+    description:
+      "Stop patching broken Google Forms and scrolling through hundreds of spreadsheet rows at two in the morning. Every delegate registration, fee receipt, and committee choice lands in one clean table that updates seat counts by itself.",
+    note: "Zero broken formulas. Zero lost rows.",
+    image: "/illustrations/excel-headache.png",
+    imageAlt: "Student overwhelmed by messy spreadsheets late at night",
+    bgColor: "#E6F0FA",
+    reverse: false,
+  },
+  {
+    id: "auto-allotment",
+    number: "02",
+    title: "Smart AutoAllotment in one click",
+    description:
+      "Match delegates to their ranked committee and portfolio choices without arguing over who paid first. Preview the full committee matrix before anyone sees it, and adjust individual seats whenever your executive board needs a change.",
+    note: "Fair preference matching across every committee.",
+    image: "/illustrations/auto-allotment.png",
+    imageAlt: "Delegato AutoAllotment board assigning MUN placards",
+    bgColor: "#E0EEFB",
+    reverse: true,
+  },
+  {
+    id: "secretariat-teamwork",
+    number: "03",
+    title: "Built for the whole Secretariat",
+    description:
+      "Delegate Affairs, Finance, and Faculty Advisors stay aligned without forwarding screenshots across five WhatsApp groups. Verify payment reference numbers, manage full school delegations, and publish allotments from one shared place.",
+    note: "Made for student teams running conferences together.",
+    image: "/illustrations/team-collaboration.png",
+    imageAlt: "Indian student organizing team collaborating happily",
+    bgColor: "#E0EDFC",
+    reverse: false,
+  },
+  {
+    id: "systematic-sorting",
+    number: "04",
+    title: "Less chasing, systematic sorting",
+    description:
+      "Delegates stop messaging your team every hour asking whether their form went through. Every registrant gets a personal status page with live payment verification and their official digital placard once you publish.",
+    note: "Clear updates for delegates, calm nights for organizers.",
+    image: "/illustrations/night-workload.png",
+    imageAlt: "Organized secretariat workflow saving late night workload",
+    bgColor: "#DEECFD",
+    reverse: true,
+  },
+];
+
 export default function LandingPage() {
   const router = useRouter();
   const { user } = useApp();
@@ -24,12 +75,12 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1560BD] text-white flex flex-col">
+    <div className="min-h-screen bg-[#1560BD] text-white font-body flex flex-col">
       {/* ========================================================
           HEADER
       ======================================================== */}
       <header className="w-full bg-[#1560BD] border-b border-white/20">
-        <div className="max-w-5xl mx-auto px-6 py-6 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between gap-4">
           <Link href="/" className="inline-block shrink-0" aria-label="Delegato">
             <img
               src={getAssetUrl("/branding/delegato-logo-transparent.png")}
@@ -38,10 +89,17 @@ export default function LandingPage() {
             />
           </Link>
 
-          <nav className="flex items-center gap-6 sm:gap-8 text-base font-bold">
+          <nav className="flex items-center gap-5 sm:gap-8 text-base font-bold">
+            <a
+              href="#features"
+              className="text-white hover:text-[#FFD23F] transition-colors"
+            >
+              Features
+            </a>
+
             <Link
               href="/conferences"
-              className="text-white hover:underline hidden sm:inline"
+              className="text-white hover:text-[#FFD23F] transition-colors hidden md:inline"
             >
               Browse events
             </Link>
@@ -49,14 +107,14 @@ export default function LandingPage() {
             {user ? (
               <Link
                 href="/organizer/conferences"
-                className="text-white hover:underline"
+                className="text-white hover:text-[#FFD23F] transition-colors hidden sm:inline"
               >
                 My conferences
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="text-white hover:underline"
+                className="text-white hover:text-[#FFD23F] transition-colors hidden sm:inline"
               >
                 Log in
               </Link>
@@ -65,7 +123,7 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={handleCreateConferenceClick}
-              className="bg-[#FFD23F] hover:bg-yellow-400 text-[#0B1B33] font-bold text-base px-5 py-2.5 rounded-lg cursor-pointer"
+              className="bg-[#FFD23F] hover:bg-yellow-400 text-[#0B1B33] font-heading font-extrabold text-base px-5 py-2.5 rounded-lg cursor-pointer whitespace-nowrap"
             >
               Create your conference
             </button>
@@ -74,88 +132,98 @@ export default function LandingPage() {
       </header>
 
       {/* ========================================================
-          SECTION 1: BLUE HERO
+          SECTION 1: IMPROVED BLUE HERO WITH PHONE SCREEN
       ======================================================== */}
-      <section className="bg-[#1560BD] text-white pt-16 sm:pt-24 pb-20 sm:pb-28">
-        <div className="max-w-5xl mx-auto px-6 flex flex-col lg:flex-row items-center justify-between gap-12">
+      <section className="bg-[#1560BD] text-white pt-14 sm:pt-20 pb-20 sm:pb-28">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
           <div className="flex-1 max-w-2xl">
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-tight">
-              Run your MUN in one link.
+            <h1 className="font-heading font-extrabold text-5xl sm:text-6xl lg:text-[72px] tracking-[-0.03em] text-white leading-[1.03]">
+              Run your MUN{" "}
+              <span className="text-[#FFD23F] block sm:inline">in one link.</span>
             </h1>
 
-            <p className="text-xl sm:text-2xl text-blue-100 font-semibold mt-6 leading-relaxed">
+            <p className="font-heading font-bold text-2xl sm:text-[28px] text-white mt-7 leading-snug">
               Registration, payments, and allotment without spreadsheets. Free to start.
             </p>
 
-            <p className="text-base sm:text-lg text-blue-100 mt-6 leading-relaxed">
+            <p className="text-lg text-blue-100 mt-5 leading-relaxed max-w-xl">
               Anyone who has organized a conference knows the headache. Google Forms with missing phone numbers. Delegates sending cropped payment screenshots on WhatsApp at midnight. Three people claiming the same portfolio in UNSC. Delegato gives your secretariat one clean system for delegate intake.
             </p>
 
-            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+            <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
               <button
                 type="button"
                 onClick={handleCreateConferenceClick}
-                className="bg-[#FFD23F] hover:bg-yellow-400 text-[#0B1B33] font-bold text-lg px-7 py-4 rounded-lg cursor-pointer text-center"
+                className="bg-[#FFD23F] hover:bg-yellow-400 text-[#0B1B33] font-heading font-extrabold text-lg px-8 py-4 rounded-xl cursor-pointer text-center"
               >
                 Create your conference
               </button>
 
               <Link
                 href="/status"
-                className="bg-transparent border border-white text-white hover:bg-white hover:text-[#1560BD] font-bold text-lg px-7 py-4 rounded-lg text-center"
+                className="bg-[#0F4C96] border-2 border-white/75 text-white hover:bg-white hover:text-[#0B1B33] font-heading font-bold text-lg px-7 py-4 rounded-xl text-center transition-colors"
               >
                 Check registration status
               </Link>
             </div>
 
-            <p className="text-base text-blue-200 mt-6 font-medium">
+            <p className="text-base text-blue-100 mt-6 font-medium">
               Free to start. No credit card needed. Ready in five minutes.
             </p>
           </div>
 
-          {/* Phone Screen Mockup */}
-          <div className="flex-none select-none mt-4 lg:mt-0">
-            <div className="w-[268px] h-[540px] sm:w-[274px] sm:h-[548px] rounded-[42px] bg-[#0B1B33] p-2.5 box-border flex-none relative overflow-hidden border-2 border-neutral-800">
-              {/* Dynamic Notch */}
-              <div className="w-20 h-4 bg-black rounded-full mx-auto mb-2 flex items-center justify-end px-2">
-                <div className="w-2 h-2 rounded-full bg-blue-900/60" />
+          {/* Crisp Flat Phone Screen Mockup */}
+          <div className="flex-none select-none">
+            <div className="w-[292px] sm:w-[306px] rounded-[46px] bg-[#0B1B33] p-3 border-[3px] border-[#081528]">
+              {/* Top Speaker Notch */}
+              <div className="w-24 h-5 bg-[#060F1D] rounded-full mx-auto mb-2.5 flex items-center justify-between px-3">
+                <div className="w-10 h-1.5 rounded-full bg-[#182947]" />
+                <div className="w-2 h-2 rounded-full bg-[#1560BD]" />
               </div>
 
               {/* Inner Screen */}
-              <div className="w-full h-[calc(100%-24px)] rounded-[32px] bg-[#1560BD] p-4 sm:p-5 flex flex-col justify-between text-white relative overflow-hidden">
+              <div className="w-full rounded-[34px] bg-[#0F4C96] border border-[#1E6CD1] p-5 flex flex-col justify-between text-white min-h-[504px]">
                 <div>
-                  <div className="text-base font-bold text-blue-200">
-                    Allotment Confirmation
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/20">
+                    <span className="font-heading font-extrabold text-base text-white tracking-tight">
+                      DELHI MUN
+                    </span>
+                    <span className="bg-[#FFD23F] text-[#0B1B33] font-heading font-extrabold text-base px-2.5 py-0.5 rounded-md">
+                      ALLOTTED
+                    </span>
                   </div>
-                  <div className="font-heading font-extrabold text-2xl sm:text-3xl leading-tight mt-1 mb-3 text-white">
+
+                  <div className="font-heading font-extrabold text-3xl leading-tight mt-4 mb-4 text-white">
                     You are in.
                   </div>
 
-                  {/* Allotment Placard Card */}
-                  <div className="bg-white text-[#0B1B33] rounded-2xl text-center py-4 px-2.5 border border-white/60">
-                    <div className="text-base font-heading font-bold text-neutral-600">
+                  {/* Official Allotment Placard Card */}
+                  <div className="bg-white text-[#0B1B33] rounded-2xl text-center py-5 px-4 border-2 border-[#0B1B33]">
+                    <div className="inline-block bg-[#E0EDFC] text-[#1560BD] font-heading font-extrabold text-base px-3 py-1 rounded-md">
                       UNSC
                     </div>
-                    <div className="font-heading font-extrabold text-4xl sm:text-5xl text-[#0B1B33] my-2 tracking-tight">
+
+                    <div className="font-heading font-extrabold text-5xl text-[#0B1B33] my-3 tracking-tight">
                       INDIA
                     </div>
-                    <div className="border-t-2 border-[#0B1B33] pt-2.5 mt-2">
-                      <div className="text-base font-heading font-extrabold text-[#0B1B33]">
+
+                    <div className="border-t-2 border-[#0B1B33] pt-3 mt-3">
+                      <div className="text-lg font-heading font-extrabold text-[#0B1B33]">
                         Aarav Mehta
                       </div>
-                      <div className="text-base text-neutral-600 font-semibold mt-0.5">
+                      <div className="text-base text-neutral-700 font-medium mt-0.5">
                         Delhi Public School
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Placard Action CTA */}
-                <div className="space-y-2 mt-auto">
-                  <div className="bg-[#FFD23F] text-[#0B1B33] font-heading font-bold text-base text-center py-3 px-3 rounded-xl cursor-pointer hover:bg-yellow-400">
+                {/* Bottom Action Area inside Phone */}
+                <div className="space-y-2.5 mt-6">
+                  <div className="bg-[#FFD23F] text-[#0B1B33] font-heading font-extrabold text-base text-center py-3.5 px-4 rounded-xl">
                     Background guide →
                   </div>
-                  <div className="text-center text-base text-blue-200 font-medium">
+                  <div className="text-center text-base text-blue-100 font-medium">
                     Placard ID: #DEL8492
                   </div>
                 </div>
@@ -166,12 +234,68 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================
-          SECTION 2: WHITE SECTION FOR THE STEPS
+          SECTION 2: FEATURES TAB (ONE-BY-ONE FEATURE DIVS)
+      ======================================================== */}
+      <section id="features" className="bg-[#F8FBFF] text-[#0B1B33] py-20 sm:py-28 border-t border-b border-[#D6E6F9]">
+        <div className="max-w-6xl mx-auto px-6">
+          <ScrollPop>
+            <div className="max-w-3xl">
+              <h2 className="font-heading font-extrabold text-4xl sm:text-5xl text-[#0B1B33] tracking-tight">
+                Features built for conference week
+              </h2>
+              <p className="text-lg sm:text-xl text-neutral-700 mt-4 leading-relaxed">
+                Every tool inside Delegato exists to save your secretariat hours of manual sorting, payment checking, and WhatsApp back and forth.
+              </p>
+            </div>
+          </ScrollPop>
+
+          <div className="mt-14 sm:mt-20 space-y-12 sm:space-y-16">
+            {FEATURES.map((feature, index) => (
+              <ScrollPop key={feature.id} delayMs={index * 70}>
+                <div
+                  style={{ backgroundColor: feature.bgColor }}
+                  className={`rounded-3xl border border-[#C6DCF7] overflow-hidden flex flex-col ${
+                    feature.reverse ? "lg:flex-row-reverse" : "lg:flex-row"
+                  } items-center`}
+                >
+                  {/* Feature Copy */}
+                  <div className="flex-1 p-8 sm:p-12 lg:p-14">
+                    <div className="font-heading font-extrabold text-2xl text-[#1560BD]">
+                      {feature.number}
+                    </div>
+                    <h3 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#0B1B33] mt-3 leading-tight">
+                      {feature.title}
+                    </h3>
+                    <p className="text-base sm:text-lg text-[#1F3554] mt-4 leading-relaxed">
+                      {feature.description}
+                    </p>
+                    <p className="text-base font-heading font-bold text-[#1560BD] mt-6 pt-5 border-t border-[#1560BD]/20">
+                      {feature.note}
+                    </p>
+                  </div>
+
+                  {/* Feature Illustration */}
+                  <div className="w-full lg:w-[48%] flex items-center justify-center p-4 sm:p-6 lg:p-8">
+                    <img
+                      src={getAssetUrl(feature.image)}
+                      alt={feature.imageAlt}
+                      className="w-full max-h-[380px] object-contain rounded-2xl"
+                    />
+                  </div>
+                </div>
+              </ScrollPop>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          SECTION 3: WHITE SECTION FOR THE 3 STEPS
       ======================================================== */}
       <section className="bg-white text-[#0B1B33] py-20 sm:py-32">
         <div className="max-w-5xl mx-auto px-6">
           <ScrollPop>
-            <h2 className="text-3xl sm:text-5xl font-bold text-[#0B1B33] tracking-tight">
+            <h2 className="font-heading font-extrabold text-3xl sm:text-5xl text-[#0B1B33] tracking-tight">
               How you run your conference
             </h2>
           </ScrollPop>
@@ -180,11 +304,11 @@ export default function LandingPage() {
             {/* Step 1 */}
             <ScrollPop delayMs={80}>
               <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-10">
-                <div className="text-6xl sm:text-7xl font-bold text-[#1560BD] shrink-0 leading-none">
+                <div className="font-heading font-extrabold text-6xl sm:text-7xl text-[#1560BD] shrink-0 leading-none">
                   1
                 </div>
                 <div className="max-w-2xl">
-                  <h3 className="text-2xl sm:text-3xl font-bold text-[#0B1B33]">
+                  <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0B1B33]">
                     Set up your committees
                   </h3>
                   <p className="text-base sm:text-lg text-neutral-700 mt-3 leading-relaxed">
@@ -197,11 +321,11 @@ export default function LandingPage() {
             {/* Step 2 */}
             <ScrollPop delayMs={140}>
               <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-10">
-                <div className="text-6xl sm:text-7xl font-bold text-[#1560BD] shrink-0 leading-none">
+                <div className="font-heading font-extrabold text-6xl sm:text-7xl text-[#1560BD] shrink-0 leading-none">
                   2
                 </div>
                 <div className="max-w-2xl">
-                  <h3 className="text-2xl sm:text-3xl font-bold text-[#0B1B33]">
+                  <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0B1B33]">
                     Share the link with delegates
                   </h3>
                   <p className="text-base sm:text-lg text-neutral-700 mt-3 leading-relaxed">
@@ -214,11 +338,11 @@ export default function LandingPage() {
             {/* Step 3 */}
             <ScrollPop delayMs={200}>
               <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-10">
-                <div className="text-6xl sm:text-7xl font-bold text-[#1560BD] shrink-0 leading-none">
+                <div className="font-heading font-extrabold text-6xl sm:text-7xl text-[#1560BD] shrink-0 leading-none">
                   3
                 </div>
                 <div className="max-w-2xl">
-                  <h3 className="text-2xl sm:text-3xl font-bold text-[#0B1B33]">
+                  <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0B1B33]">
                     Verify payments and allot seats
                   </h3>
                   <p className="text-base sm:text-lg text-neutral-700 mt-3 leading-relaxed">
@@ -232,12 +356,12 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================
-          SECTION 3: BACK TO BLUE FOR BENEFITS WITH THIN RULES
+          SECTION 4: BACK TO BLUE FOR BENEFITS WITH THIN RULES
       ======================================================== */}
       <section className="bg-[#1560BD] text-white py-20 sm:py-28">
         <div className="max-w-5xl mx-auto px-6">
           <ScrollPop>
-            <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight">
+            <h2 className="font-heading font-extrabold text-3xl sm:text-5xl text-white tracking-tight">
               What you avoid
             </h2>
             <p className="text-lg sm:text-xl text-blue-100 mt-4 max-w-2xl">
@@ -248,7 +372,7 @@ export default function LandingPage() {
           <div className="mt-14 max-w-3xl">
             <ScrollPop delayMs={60}>
               <div className="pt-8 pb-8 border-t border-white/20">
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
+                <h3 className="font-heading font-bold text-xl sm:text-2xl text-white">
                   No more lost payment screenshots
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
@@ -259,7 +383,7 @@ export default function LandingPage() {
 
             <ScrollPop delayMs={100}>
               <div className="pt-8 pb-8 border-t border-white/20">
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
+                <h3 className="font-heading font-bold text-xl sm:text-2xl text-white">
                   No double country claims
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
@@ -270,7 +394,7 @@ export default function LandingPage() {
 
             <ScrollPop delayMs={140}>
               <div className="pt-8 pb-8 border-t border-white/20">
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
+                <h3 className="font-heading font-bold text-xl sm:text-2xl text-white">
                   No spreadsheet formulas breaking at midnight
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
@@ -281,7 +405,7 @@ export default function LandingPage() {
 
             <ScrollPop delayMs={180}>
               <div className="pt-8 pb-8 border-t border-white/20">
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
+                <h3 className="font-heading font-bold text-xl sm:text-2xl text-white">
                   School delegations handled cleanly
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
@@ -292,7 +416,7 @@ export default function LandingPage() {
 
             <ScrollPop delayMs={220}>
               <div className="pt-8 pb-8 border-t border-white/20 border-b">
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
+                <h3 className="font-heading font-bold text-xl sm:text-2xl text-white">
                   Delegates stop asking for status updates
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
@@ -305,13 +429,13 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================
-          SECTION 4: FLAT YELLOW CLOSING BAND
+          SECTION 5: FLAT YELLOW CLOSING BAND
       ======================================================== */}
       <section className="bg-[#FFD23F] text-[#0B1B33] py-20 sm:py-24">
         <div className="max-w-5xl mx-auto px-6">
           <ScrollPop>
             <div className="max-w-2xl">
-              <h2 className="text-3xl sm:text-5xl font-bold text-[#0B1B33] tracking-tight leading-tight">
+              <h2 className="font-heading font-extrabold text-3xl sm:text-5xl text-[#0B1B33] tracking-tight leading-tight">
                 Start your conference today
               </h2>
               <p className="text-lg sm:text-xl font-medium text-[#0B1B33] mt-4">
@@ -321,7 +445,7 @@ export default function LandingPage() {
                 <button
                   type="button"
                   onClick={handleCreateConferenceClick}
-                  className="bg-[#0B1B33] hover:bg-black text-white font-bold text-lg px-8 py-4 rounded-lg cursor-pointer"
+                  className="bg-[#0B1B33] hover:bg-black text-white font-heading font-extrabold text-lg px-8 py-4 rounded-xl cursor-pointer"
                 >
                   Create your conference
                 </button>
@@ -335,12 +459,15 @@ export default function LandingPage() {
           FOOTER
       ======================================================== */}
       <footer className="bg-[#0d4182] text-white py-14 sm:py-16">
-        <div className="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
           <div className="text-base font-bold text-white">
             Delegato, for MUN. Made in Delhi.
           </div>
 
           <nav className="flex items-center gap-6 sm:gap-8 flex-wrap text-base font-medium text-blue-100">
+            <a href="#features" className="hover:text-white hover:underline">
+              Features
+            </a>
             <Link href="/conferences" className="hover:text-white hover:underline">
               Browse events
             </Link>
