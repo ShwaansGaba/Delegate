@@ -1,0 +1,18 @@
+name: Keep Supabase Database Awake
+
+on:
+  schedule:
+    # Runs every 3 days at 00:00 UTC to prevent Supabase Free Tier 7-day auto-pause
+    - cron: "0 0 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST & Auth Health
+        run: |
+          curl -sf "https://znhbotfzmmrsibazlraw.supabase.co/auth/v1/health" > /dev/null
+          curl -sf "https://znhbotfzmmrsibazlraw.supabase.co/rest/v1/events?select=id&limit=1" \
+            -H "apikey: sb_publishable_aAKyRRw9WOv5m8zy1X6aVg_OPj0RZTL" > /dev/null
+          echo "Supabase is awake and healthy."
