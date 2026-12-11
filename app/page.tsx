@@ -138,7 +138,7 @@ export default function LandingPage() {
       {/* ========================================================
           HEADER
       ======================================================== */}
-      <header className="w-full bg-[#1560BD] border-b border-white/20">
+      <header className="w-full sticky top-0 z-50 bg-[#1560BD] border-b border-white/20">
         <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between gap-4">
           <Link href="/" className="inline-block shrink-0" aria-label="Delegato">
             <img
