@@ -13,7 +13,7 @@ const FEATURES = [
     number: "01",
     title: "Kill the midnight spreadsheet chaos",
     description:
-      "Stop patching broken Google Forms and scrolling through hundreds of spreadsheet rows at two in the morning. Every delegate registration, fee receipt, and committee choice lands in one clean table that updates seat counts by itself.",
+      "Every registration, fee proof, and committee choice lands in one table. Seat counts update on their own.",
     note: "Zero broken formulas. Zero lost rows.",
     image: "/illustrations/excel-headache.png",
     imageAlt: "Student overwhelmed by messy spreadsheets late at night",
@@ -25,7 +25,7 @@ const FEATURES = [
     number: "02",
     title: "Smart AutoAllotment in one click",
     description:
-      "Match delegates to their ranked committee and portfolio choices without arguing over who paid first. Preview the full committee matrix before anyone sees it, and adjust individual seats whenever your executive board needs a change.",
+      "Match delegates to ranked preferences automatically. Preview the matrix and adjust any seat before publishing.",
     note: "Fair preference matching across every committee.",
     image: "/illustrations/auto-allotment.png",
     imageAlt: "Delegato AutoAllotment board assigning MUN placards",
@@ -37,7 +37,7 @@ const FEATURES = [
     number: "03",
     title: "Built for the whole Secretariat",
     description:
-      "Delegate Affairs, Finance, and Faculty Advisors stay aligned without forwarding screenshots across five WhatsApp groups. Verify payment reference numbers, manage full school delegations, and publish allotments from one shared place.",
+      "Delegate Affairs, Finance, and Faculty Advisors share one workspace. Verify UPI receipts and manage school delegations together.",
     note: "Made for student teams running conferences together.",
     image: "/illustrations/team-collaboration.png",
     imageAlt: "Indian student organizing team collaborating happily",
@@ -49,7 +49,7 @@ const FEATURES = [
     number: "04",
     title: "Less chasing, systematic sorting",
     description:
-      "Delegates stop messaging your team every hour asking whether their form went through. Every registrant gets a personal status page with live payment verification and their official digital placard once you publish.",
+      "Delegates check payment status and view their digital placard from their own link. Fewer WhatsApp pings for your team.",
     note: "Clear updates for delegates, calm nights for organizers.",
     image: "/illustrations/night-workload.png",
     imageAlt: "Organized secretariat workflow saving late night workload",
@@ -205,8 +205,8 @@ export default function LandingPage() {
               Registration, payments, and allotment without spreadsheets. Free to start.
             </p>
 
-            <p className="text-lg text-blue-100 mt-5 leading-relaxed max-w-xl">
-              Anyone who has organized a conference knows the headache. Google Forms with missing phone numbers. Delegates sending cropped payment screenshots on WhatsApp at midnight. Three people claiming the same portfolio in UNSC. Delegato gives your secretariat one clean system for delegate intake.
+            <p className="text-lg text-blue-100 mt-4 leading-relaxed max-w-xl">
+              One link for delegate intake, UPI verification, and ranked seat allotment.
             </p>
 
             <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
@@ -218,17 +218,22 @@ export default function LandingPage() {
                 Create your conference
               </button>
 
-              <Link
-                href="/status"
+              <a
+                href="#features"
                 className="bg-[#0F4C96] border-2 border-white/75 text-white hover:bg-white hover:text-[#0B1B33] font-heading font-bold text-lg px-7 py-4 rounded-xl text-center transition-colors"
               >
-                Check registration status
-              </Link>
+                See features
+              </a>
             </div>
 
-            <p className="text-base text-blue-100 mt-6 font-medium">
-              Free to start. No credit card needed. Ready in five minutes.
-            </p>
+            <div className="mt-5">
+              <Link
+                href="/status"
+                className="text-base text-blue-100 hover:text-[#FFD23F] font-semibold underline"
+              >
+                Already registered? Check registration status
+              </Link>
+            </div>
           </div>
 
           {/* Crisp Flat Phone Screen Mockup */}
@@ -304,7 +309,7 @@ export default function LandingPage() {
                 Features built for conference week
               </h2>
               <p className="text-lg sm:text-xl text-neutral-700 mt-4 leading-relaxed">
-                Every tool inside Delegato exists to save your secretariat hours of manual sorting, payment checking, and WhatsApp back and forth.
+                Save your secretariat hours of sorting, payment checking, and WhatsApp follow ups.
               </p>
             </div>
           </ScrollPop>
@@ -423,7 +428,7 @@ export default function LandingPage() {
                     Set up your committees
                   </h3>
                   <p className="text-base sm:text-lg text-neutral-700 mt-3 leading-relaxed">
-                    Add your committees and available countries. Set registration deadlines and delegate fees. Your conference gets its own link.
+                    Add committees, portfolios, deadlines, and fees. Get your conference link.
                   </p>
                 </div>
               </div>
@@ -440,7 +445,7 @@ export default function LandingPage() {
                     Share the link with delegates
                   </h3>
                   <p className="text-base sm:text-lg text-neutral-700 mt-3 leading-relaxed">
-                    Send the link in school delegations and WhatsApp groups. Delegates fill their details on mobile and pick three committee preferences.
+                    Send it on WhatsApp. Delegates register on mobile and rank three choices.
                   </p>
                 </div>
               </div>
@@ -457,7 +462,7 @@ export default function LandingPage() {
                     Verify payments and allot seats
                   </h3>
                   <p className="text-base sm:text-lg text-neutral-700 mt-3 leading-relaxed">
-                    Check payment transaction numbers in one table. Allot delegates based on their ranked choices with one click. Delegates see their placard on their phone.
+                    Verify transaction IDs, run AutoAllotment in one click, and publish placards.
                   </p>
                 </div>
               </div>
@@ -476,7 +481,7 @@ export default function LandingPage() {
               What you avoid
             </h2>
             <p className="text-lg sm:text-xl text-blue-100 mt-4 max-w-2xl">
-              The problems that usually keep the secretariat awake the week before the conference.
+              Common secretariat headaches, solved.
             </p>
           </ScrollPop>
 
@@ -487,7 +492,7 @@ export default function LandingPage() {
                   No more lost payment screenshots
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
-                  Delegates submit transaction numbers and payment receipts directly in the form. You mark them verified with one click instead of scrolling through WhatsApp photos.
+                  Transaction IDs and receipts stay attached to each entry. Verify with one click.
                 </p>
               </div>
             </ScrollPop>
@@ -498,7 +503,7 @@ export default function LandingPage() {
                   No double country claims
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
-                  When a delegate picks their preferred portfolios, the list shows what is open. You never have two people arguing over who paid first for the United States.
+                  Live availability prevents two delegates from claiming the same portfolio.
                 </p>
               </div>
             </ScrollPop>
@@ -509,7 +514,7 @@ export default function LandingPage() {
                   No spreadsheet formulas breaking at midnight
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
-                  Seat counts, delegate intake, and payment status update on their own. You do not need to build complex formulas or lock columns before sharing with your executive board.
+                  Seat counts, intake, and payment status update automatically.
                 </p>
               </div>
             </ScrollPop>
@@ -520,7 +525,7 @@ export default function LandingPage() {
                   School delegations handled cleanly
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
-                  Faculty advisors and head delegates can register their entire school group together. You see the total count, total fee, and individual delegate details in one entry.
+                  Advisors register whole school groups with total count and fee calculated together.
                 </p>
               </div>
             </ScrollPop>
@@ -531,7 +536,7 @@ export default function LandingPage() {
                   Delegates stop asking for status updates
                 </h3>
                 <p className="text-base sm:text-lg text-blue-100 mt-2 leading-relaxed">
-                  Every delegate has a status page using their registration number. Once you publish allotments, their placard and committee show up on their phone.
+                  Registrants track verification and view their published placard using their ID.
                 </p>
               </div>
             </ScrollPop>
