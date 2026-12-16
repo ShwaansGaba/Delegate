@@ -36,6 +36,15 @@ export default function OrganizerDashboardPage() {
   const unpaidCount = registrations.filter((r) => r.paymentStatus !== "verified").length;
   const notAllottedCount = registrations.filter((r) => !r.allotment).length;
 
+  const verifiedRevenue = registrations
+    .filter((r) => r.paymentStatus === "verified")
+    .reduce((sum, r) => sum + (Number(r.feeAmount) || 0), 0);
+  const totalExpectedRevenue = registrations.reduce(
+    (sum, r) => sum + (Number(r.feeAmount) || 0),
+    0
+  );
+  const pendingRevenue = Math.max(0, totalExpectedRevenue - verifiedRevenue);
+
   const firstComm = committees[0];
 
   const filteredRegistrations = registrations.filter((r) => {
@@ -113,6 +122,34 @@ export default function OrganizerDashboardPage() {
           label="Not allotted"
           onClick={() => router.push("/organizer/allotment")}
         />
+      </div>
+
+      {/* Accurate Revenue Summary */}
+      <div className="bg-white text-[#0B1B33] rounded-2xl p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 border border-white/20">
+        <div>
+          <div className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+            Collected Revenue (Verified)
+          </div>
+          <div className="text-2xl sm:text-3xl font-heading font-extrabold text-emerald-700 mt-1">
+            ₹{verifiedRevenue.toLocaleString("en-IN")}
+          </div>
+        </div>
+        <div className="sm:border-l sm:border-neutral-200 sm:pl-5">
+          <div className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+            Pending Collection
+          </div>
+          <div className="text-2xl sm:text-3xl font-heading font-extrabold text-amber-600 mt-1">
+            ₹{pendingRevenue.toLocaleString("en-IN")}
+          </div>
+        </div>
+        <div className="sm:border-l sm:border-neutral-200 sm:pl-5">
+          <div className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+            Total Revenue
+          </div>
+          <div className="text-2xl sm:text-3xl font-heading font-extrabold text-[#1560BD] mt-1">
+            ₹{totalExpectedRevenue.toLocaleString("en-IN")}
+          </div>
+        </div>
       </div>
 
       {/* Filter Chips for Mobile / quick filter */}

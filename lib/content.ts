@@ -221,8 +221,8 @@ export const PLATFORM_FEATURES: PlatformFeature[] = [
     number: "01",
     title: "Kill the midnight spreadsheet chaos",
     description:
-      "Every registration, fee proof, and committee choice lands in one table. Seat counts update on their own.",
-    note: "Zero broken formulas. Zero lost rows.",
+      "Every registration, fee proof, and committee choice lands in one table. Seat counts and accurate revenue totals update on their own without complex calculations.",
+    note: "Zero broken formulas. Accurate revenue & profit tracking.",
     image: "/illustrations/excel-headache.png",
     imageAlt: "Student overwhelmed by messy spreadsheets late at night",
     bgColor: "#E6F0FA",

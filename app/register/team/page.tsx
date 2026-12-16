@@ -24,13 +24,33 @@ export default function SchoolTeamRegistrationPage() {
   const accentColor = event.branding?.accentColor || theme.secondaryColor || "#FFD23F";
   const bgEffect = event.branding?.backgroundEffect || theme.backgroundEffect || "none";
 
-  // Load conference from URL query param if present
+  const [customPerStudentFee, setCustomPerStudentFee] = useState<number | null>(null);
+  const [customTotalFee, setCustomTotalFee] = useState<number | null>(null);
+
+  // Load conference & optional school delegation link overrides from URL query params
   React.useEffect(() => {
     if (typeof window !== "undefined") {
       const sp = new URLSearchParams(window.location.search);
       const evParam = sp.get("event") || sp.get("eventId");
       if (evParam && evParam !== event.id) {
         loadEventById(evParam);
+      }
+      const schoolParam = sp.get("school");
+      if (schoolParam && schoolParam.trim()) {
+        setSchoolName(schoolParam.trim());
+      }
+      const feeParam = sp.get("fee");
+      if (feeParam && !isNaN(Number(feeParam)) && Number(feeParam) >= 0) {
+        setCustomPerStudentFee(Number(feeParam));
+      }
+      const totalFeeParam = sp.get("totalFee");
+      if (totalFeeParam && !isNaN(Number(totalFeeParam)) && Number(totalFeeParam) >= 0) {
+        setCustomTotalFee(Number(totalFeeParam));
+      }
+      const sizeParam = sp.get("size");
+      if (sizeParam && !isNaN(Number(sizeParam))) {
+        const clamped = Math.max(2, Math.min(20, Math.round(Number(sizeParam))));
+        setTeamSize(clamped);
       }
     }
   }, [event.id, loadEventById]);
@@ -57,8 +77,11 @@ export default function SchoolTeamRegistrationPage() {
   const [activeModalMemberIndex, setActiveModalMemberIndex] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
 
-  const perStudentFee = event.schoolFeePerStudent ?? event.fee ?? 2000;
-  const totalFee = teamSize * perStudentFee;
+  const perStudentFee =
+    customPerStudentFee !== null
+      ? customPerStudentFee
+      : event.schoolFeePerStudent ?? event.fee ?? 2000;
+  const totalFee = customTotalFee !== null ? customTotalFee : teamSize * perStudentFee;
 
   const handleAdjustSize = (delta: number) => {
     const newSize = Math.max(2, Math.min(20, teamSize + delta));

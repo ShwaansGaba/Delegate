@@ -6,6 +6,7 @@ import { useApp } from "@/lib/AppContext";
 import { Button } from "@/components/ui/Button";
 import { formatDateDDMMYYYY } from "@/lib/dateUtils";
 import { getPortfolioDisplayName } from "@/lib/portfolioDatabase";
+import { DELHI_NCR_SCHOOLS } from "@/lib/schools";
 
 function sanitizeCSV(val: unknown): string {
   if (val === null || val === undefined) return '""';
@@ -18,7 +19,7 @@ function sanitizeCSV(val: unknown): string {
 
 export default function RegistrationsPage() {
   const router = useRouter();
-  const { user, isAuthLoaded, isLoaded, registrations, committees, portfolios, verifyPayment, event, togglePauseRegistrations } = useApp();
+  const { user, isAuthLoaded, isLoaded, registrations, committees, portfolios, verifyPayment, event, togglePauseRegistrations, addRegistration } = useApp();
 
   // Guard against unauthenticated render or pending data load
   if (!isAuthLoaded || !isLoaded || !user) {
@@ -44,6 +45,106 @@ export default function RegistrationsPage() {
   const [selectedId, setSelectedId] = useState<string>("");
   const [reminderToast, setReminderToast] = useState("");
   const [isTogglingPause, setIsTogglingPause] = useState(false);
+
+  // School Delegation Link Modal State
+  const [showSchoolLinkModal, setShowSchoolLinkModal] = useState(false);
+  const [linkSchoolName, setLinkSchoolName] = useState("");
+  const [linkPricingMode, setLinkPricingMode] = useState<"per_delegate" | "total">("per_delegate");
+  const [linkPriceValue, setLinkPriceValue] = useState(
+    String(event.schoolFeePerStudent ?? event.fee ?? 1200)
+  );
+  const [linkTeamSize, setLinkTeamSize] = useState("");
+  const [copiedSchoolLink, setCopiedSchoolLink] = useState(false);
+
+  // Bulk Manual Add Modal State
+  const [showBulkAddModal, setShowBulkAddModal] = useState(false);
+  const [bulkSchoolName, setBulkSchoolName] = useState("");
+  const [bulkPricingMode, setBulkPricingMode] = useState<"per_delegate" | "total">("per_delegate");
+  const [bulkPriceValue, setBulkPriceValue] = useState(
+    String(event.schoolFeePerStudent ?? event.fee ?? 1200)
+  );
+  const [bulkPaymentStatus, setBulkPaymentStatus] = useState<"verified" | "unpaid">("verified");
+  const [bulkLines, setBulkLines] = useState("");
+  const [isBulkSaving, setIsBulkSaving] = useState(false);
+
+  const generatedSchoolLink = useMemo(() => {
+    if (typeof window === "undefined") return "";
+    const basePrefix = window.location.pathname.startsWith("/Delegate") ? "/Delegate" : "";
+    const params = new URLSearchParams();
+    params.set("event", event.slug || event.id);
+    if (linkSchoolName.trim()) params.set("school", linkSchoolName.trim());
+    const numPrice = Number(linkPriceValue);
+    if (!isNaN(numPrice) && numPrice >= 0) {
+      if (linkPricingMode === "total") params.set("totalFee", String(numPrice));
+      else params.set("fee", String(numPrice));
+    }
+    const numSize = Number(linkTeamSize);
+    if (linkTeamSize.trim() && !isNaN(numSize) && numSize >= 2) {
+      params.set("size", String(Math.round(numSize)));
+    }
+    return `${window.location.origin}${basePrefix}/register/team?${params.toString()}`;
+  }, [event.slug, event.id, linkSchoolName, linkPricingMode, linkPriceValue, linkTeamSize]);
+
+  const handleBulkSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const lines = bulkLines
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (!bulkSchoolName.trim() || lines.length === 0) return;
+
+    setIsBulkSaving(true);
+    try {
+      const count = lines.length;
+      const numericPrice = Math.max(0, Number(bulkPriceValue) || 0);
+      const baseFee =
+        bulkPricingMode === "total" ? Math.floor(numericPrice / count) : numericPrice;
+      const remainder =
+        bulkPricingMode === "total" ? numericPrice - baseFee * count : 0;
+
+      const defaultPrefs = committees.slice(0, 3).map((comm, idx) => {
+        const ports = portfolios.filter((p) => p.committeeId === comm.id);
+        return {
+          committeeRank: (idx + 1) as 1 | 2 | 3,
+          committeeId: comm.id,
+          portfolioIds: [
+            ports[0]?.id || `${comm.id}-p1`,
+            ports[1]?.id || `${comm.id}-p2`,
+            ports[2]?.id || `${comm.id}-p3`,
+          ] as [string, string, string],
+        };
+      });
+
+      for (let i = 0; i < lines.length; i++) {
+        const parts = lines[i].split(",").map((p) => p.trim());
+        const dName = parts[0] || `Delegate ${i + 1}`;
+        const dEmail = parts[1] || `delegate${i + 1}@school.edu`;
+        const dPhone = parts[2] || "0000000000";
+        const feeForThis = i === 0 ? baseFee + remainder : baseFee;
+
+        await addRegistration({
+          eventId: event.id,
+          delegateName: dName,
+          email: dEmail,
+          phone: dPhone,
+          school: bulkSchoolName.trim(),
+          classYear: "12",
+          experienceMuns: 0,
+          registrationType: "school_team",
+          paymentStatus: bulkPaymentStatus,
+          feeAmount: feeForThis,
+          preferences: defaultPrefs,
+        });
+      }
+
+      setShowBulkAddModal(false);
+      setBulkLines("");
+      setReminderToast(`Added ${lines.length} delegates from ${bulkSchoolName.trim()}!`);
+      setTimeout(() => setReminderToast(""), 4000);
+    } finally {
+      setIsBulkSaving(false);
+    }
+  };
 
   const isPaused = event.status === "paused" || !!event.rules?.isRegistrationsPaused;
 
@@ -258,6 +359,22 @@ export default function RegistrationsPage() {
 
           <button
             type="button"
+            onClick={() => setShowSchoolLinkModal(true)}
+            className="w-full sm:w-auto bg-[#0F4C96] border border-white/25 text-white hover:bg-white/15 px-5 py-3 rounded-2xl text-base font-heading font-extrabold transition-colors cursor-pointer"
+          >
+            School Link
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowBulkAddModal(true)}
+            className="w-full sm:w-auto bg-[#FFD23F] text-[#0B1B33] hover:bg-yellow-400 px-5 py-3 rounded-2xl text-base font-heading font-extrabold transition-colors cursor-pointer"
+          >
+            + Bulk Add
+          </button>
+
+          <button
+            type="button"
             onClick={handleExportCSV}
             className="w-full sm:w-auto bg-white text-[#0B1B33] hover:bg-neutral-100 px-6 py-3 rounded-2xl text-base font-heading font-extrabold transition-colors cursor-pointer shadow-sm"
           >
@@ -442,6 +559,265 @@ export default function RegistrationsPage() {
           </div>
         )}
       </div>
+
+      <datalist id="organizer-delhi-ncr-schools">
+        {DELHI_NCR_SCHOOLS.map((s) => (
+          <option key={s} value={s} />
+        ))}
+      </datalist>
+
+      {/* School Delegation Custom Link Modal */}
+      {showSchoolLinkModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#0B1B33]/80 flex items-center justify-center p-4 animate-fadeIn"
+          onClick={() => setShowSchoolLinkModal(false)}
+        >
+          <div
+            className="bg-white text-[#0B1B33] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+              <h3 className="text-2xl font-heading font-extrabold">
+                School Delegation Link
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowSchoolLinkModal(false)}
+                className="text-neutral-400 hover:text-black text-2xl font-bold cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">
+                  School Name
+                </label>
+                <input
+                  type="text"
+                  list="organizer-delhi-ncr-schools"
+                  value={linkSchoolName}
+                  onChange={(e) => setLinkSchoolName(e.target.value)}
+                  placeholder="e.g. Delhi Public School R.K. Puram"
+                  className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setLinkPricingMode("per_delegate")}
+                  className={`py-2.5 px-3 rounded-xl text-sm font-bold border-2 cursor-pointer ${
+                    linkPricingMode === "per_delegate"
+                      ? "border-[#1560BD] bg-[#EAF1FB] text-[#1560BD]"
+                      : "border-neutral-200 text-neutral-600"
+                  }`}
+                >
+                  Price per delegate
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLinkPricingMode("total")}
+                  className={`py-2.5 px-3 rounded-xl text-sm font-bold border-2 cursor-pointer ${
+                    linkPricingMode === "total"
+                      ? "border-[#1560BD] bg-[#EAF1FB] text-[#1560BD]"
+                      : "border-neutral-200 text-neutral-600"
+                  }`}
+                >
+                  Set total price
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">
+                    {linkPricingMode === "total" ? "Total Delegation Price (₹)" : "Price Per Delegate (₹)"}
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={linkPriceValue}
+                    onChange={(e) => setLinkPriceValue(e.target.value)}
+                    className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">
+                    Team Size (Optional)
+                  </label>
+                  <input
+                    type="number"
+                    min="2"
+                    max="20"
+                    value={linkTeamSize}
+                    onChange={(e) => setLinkTeamSize(e.target.value)}
+                    placeholder="e.g. 8"
+                    className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-3">
+                <div className="text-[11px] font-bold uppercase text-neutral-500 mb-1">
+                  Custom Registration URL
+                </div>
+                <div className="text-xs font-mono text-[#1560BD] break-all">
+                  {generatedSchoolLink}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowSchoolLinkModal(false)}
+                className="px-4 py-2.5 rounded-xl font-bold text-sm text-neutral-600 cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(generatedSchoolLink);
+                  setCopiedSchoolLink(true);
+                  setTimeout(() => setCopiedSchoolLink(false), 2000);
+                }}
+                className="bg-[#1560BD] hover:bg-[#0F4C96] text-white px-5 py-2.5 rounded-xl font-heading font-extrabold text-sm cursor-pointer"
+              >
+                {copiedSchoolLink ? "Copied Link!" : "Copy School Link"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bulk Manual Add Delegation Modal */}
+      {showBulkAddModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#0B1B33]/80 flex items-center justify-center p-4 animate-fadeIn"
+          onClick={() => setShowBulkAddModal(false)}
+        >
+          <form
+            onSubmit={handleBulkSubmit}
+            className="bg-white text-[#0B1B33] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+              <h3 className="text-2xl font-heading font-extrabold">
+                Bulk Add Delegation
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowBulkAddModal(false)}
+                className="text-neutral-400 hover:text-black text-2xl font-bold cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">
+                School / Institution Name *
+              </label>
+              <input
+                type="text"
+                required
+                list="organizer-delhi-ncr-schools"
+                value={bulkSchoolName}
+                onChange={(e) => setBulkSchoolName(e.target.value)}
+                placeholder="e.g. Modern School Barakhamba Road"
+                className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:ring-2 focus:ring-[#1560BD]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setBulkPricingMode("per_delegate")}
+                className={`py-2.5 px-3 rounded-xl text-sm font-bold border-2 cursor-pointer ${
+                  bulkPricingMode === "per_delegate"
+                    ? "border-[#1560BD] bg-[#EAF1FB] text-[#1560BD]"
+                    : "border-neutral-200 text-neutral-600"
+                }`}
+              >
+                Price per delegate
+              </button>
+              <button
+                type="button"
+                onClick={() => setBulkPricingMode("total")}
+                className={`py-2.5 px-3 rounded-xl text-sm font-bold border-2 cursor-pointer ${
+                  bulkPricingMode === "total"
+                    ? "border-[#1560BD] bg-[#EAF1FB] text-[#1560BD]"
+                    : "border-neutral-200 text-neutral-600"
+                }`}
+              >
+                Set total price
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">
+                  {bulkPricingMode === "total" ? "Total Delegation Price (₹)" : "Price Per Delegate (₹)"}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  value={bulkPriceValue}
+                  onChange={(e) => setBulkPriceValue(e.target.value)}
+                  className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">
+                  Payment Status
+                </label>
+                <select
+                  value={bulkPaymentStatus}
+                  onChange={(e) => setBulkPaymentStatus(e.target.value as "verified" | "unpaid")}
+                  className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                >
+                  <option value="verified">Paid (Verified)</option>
+                  <option value="unpaid">Unpaid</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">
+                Delegates (One per line: Name, Email, Phone) *
+              </label>
+              <textarea
+                required
+                rows={5}
+                value={bulkLines}
+                onChange={(e) => setBulkLines(e.target.value)}
+                placeholder={"Aarav Mehta, aarav@school.edu, 9876543210\nDiya Kapoor, diya@school.edu, 9876543211\nKabir Sharma"}
+                className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-sm font-medium outline-none focus:ring-2 focus:ring-[#1560BD]"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowBulkAddModal(false)}
+                className="px-4 py-2.5 rounded-xl font-bold text-sm text-neutral-600 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isBulkSaving}
+                className="bg-[#1560BD] hover:bg-[#0F4C96] text-white px-5 py-2.5 rounded-xl font-heading font-extrabold text-sm cursor-pointer disabled:opacity-50"
+              >
+                {isBulkSaving ? "Adding..." : "Add Delegation"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
