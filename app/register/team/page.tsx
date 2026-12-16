@@ -268,6 +268,84 @@ export default function SchoolTeamRegistrationPage() {
     setStep("review");
   };
 
+  const handleGridKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement | HTMLSelectElement>,
+    row: number,
+    col: number
+  ) => {
+    const isSelect = e.currentTarget.tagName === "SELECT";
+    const inputEl = !isSelect ? (e.currentTarget as HTMLInputElement) : null;
+    let nextRow = row;
+    let nextCol = col;
+    let shouldMove = false;
+
+    if (e.key === "ArrowUp" && (!isSelect || e.ctrlKey || e.metaKey)) {
+      nextRow = Math.max(0, row - 1);
+      shouldMove = true;
+    } else if ((e.key === "ArrowDown" || e.key === "Enter") && (!isSelect || e.ctrlKey || e.metaKey)) {
+      nextRow = Math.min(teamSize - 1, row + 1);
+      shouldMove = true;
+    } else if (e.key === "ArrowLeft") {
+      if (isSelect || (inputEl && inputEl.selectionStart === 0 && inputEl.selectionEnd === 0)) {
+        nextCol = Math.max(0, col - 1);
+        shouldMove = true;
+      }
+    } else if (e.key === "ArrowRight") {
+      if (
+        isSelect ||
+        (inputEl &&
+          inputEl.selectionStart === inputEl.value.length &&
+          inputEl.selectionEnd === inputEl.value.length)
+      ) {
+        nextCol = Math.min(committees.length >= 3 ? 16 : 4, col + 1);
+        shouldMove = true;
+      }
+    }
+
+    if (shouldMove && (nextRow !== row || nextCol !== col)) {
+      e.preventDefault();
+      const target = document.querySelector<HTMLElement>(
+        `[data-grid-row="${nextRow}"][data-grid-col="${nextCol}"]`
+      );
+      target?.focus();
+    }
+  };
+
+  const updateMemberField = (index: number, patch: Partial<TeamMember>) => {
+    setMembers((prev) => {
+      const next = [...prev];
+      const updated = { ...next[index], ...patch };
+      const hasBasic =
+        updated.name.trim().length >= 2 &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updated.email.trim()) &&
+        updated.phone.trim().replace(/\D/g, "").length >= 8;
+      const hasComms =
+        committees.length < 3 ||
+        (Boolean(
+          updated.pref1Comm &&
+            updated.pref1Port1 &&
+            updated.pref1Port2 &&
+            updated.pref1Port3 &&
+            updated.pref2Comm &&
+            updated.pref2Port1 &&
+            updated.pref2Port2 &&
+            updated.pref2Port3 &&
+            updated.pref3Comm &&
+            updated.pref3Port1 &&
+            updated.pref3Port2 &&
+            updated.pref3Port3
+        ) &&
+          new Set([updated.pref1Comm, updated.pref2Comm, updated.pref3Comm]).size === 3 &&
+          new Set([updated.pref1Port1, updated.pref1Port2, updated.pref1Port3]).size === 3 &&
+          new Set([updated.pref2Port1, updated.pref2Port2, updated.pref2Port3]).size === 3 &&
+          new Set([updated.pref3Port1, updated.pref3Port2, updated.pref3Port3]).size === 3);
+
+      updated.hasDetails = Boolean(hasBasic && hasComms);
+      next[index] = updated;
+      return next;
+    });
+  };
+
   const handleConfirmTeam = async () => {
     if (isSubmitting) return;
     const incompleteIndex = members.slice(0, teamSize).findIndex((m) => !m.hasDetails);
@@ -393,7 +471,7 @@ export default function SchoolTeamRegistrationPage() {
       }}
       data-bg-effect={event.branding?.backgroundImageUrl ? "none" : bgEffect}
     >
-      <div className="max-w-md w-full mx-auto flex-1 flex flex-col">
+      <div className="max-w-md md:max-w-7xl w-full mx-auto flex-1 flex flex-col">
         {event.branding?.logoUrl && (
           <div className="flex justify-center pt-1 pb-2">
             <img
@@ -404,17 +482,19 @@ export default function SchoolTeamRegistrationPage() {
           </div>
         )}
 
-        <ProgressBar
-          currentStep={step === "delegates" ? 1 : 2}
-          totalSteps={2}
-          onBack={() => {
-            if (step === "review") setStep("delegates");
-            else router.push("/");
-          }}
-        />
+        <div className="md:hidden">
+          <ProgressBar
+            currentStep={step === "delegates" ? 1 : 2}
+            totalSteps={2}
+            onBack={() => {
+              if (step === "review") setStep("delegates");
+              else router.push("/");
+            }}
+          />
+        </div>
 
         {/* Conference Header Card */}
-        <div className="bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 mt-2 mb-1 text-white flex items-center justify-between">
+        <div className="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 mt-2 mb-1 text-white flex items-center justify-between">
           <div className="truncate mr-2">
             <span className="text-[11px] sm:text-xs uppercase tracking-wider text-blue-200 block font-bold">School Team for</span>
             <span className="text-sm sm:text-base font-heading font-extrabold truncate block">{event.name || "MUN Conference"}</span>
@@ -428,6 +508,280 @@ export default function SchoolTeamRegistrationPage() {
             </span>
           </div>
         </div>
+
+        {/* DESKTOP / LAPTOP EXCEL-STYLE TABULAR FORM */}
+        <div className="hidden md:flex flex-col flex-1 pt-5 space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-4xl font-heading font-extrabold text-white leading-tight">
+                School Delegation Sheet
+              </h1>
+              <p className="text-base text-blue-100 mt-1">
+                {teamSize} delegates · ₹{totalFee.toLocaleString("en-IN")} total · Use arrow keys or Tab to move across cells.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleAdjustSize(-1)}
+                disabled={teamSize <= 2}
+                className="bg-white/20 hover:bg-white/30 text-white rounded-xl px-4 py-2.5 text-sm font-heading font-extrabold cursor-pointer disabled:opacity-40"
+              >
+                - Row
+              </button>
+              <div className="bg-white text-[#0B1B33] rounded-xl px-4 py-2 text-lg font-heading font-extrabold">
+                {teamSize} Delegates
+              </div>
+              <button
+                type="button"
+                onClick={() => handleAdjustSize(1)}
+                disabled={teamSize >= 20}
+                className="bg-white/20 hover:bg-white/30 text-white rounded-xl px-4 py-2.5 text-sm font-heading font-extrabold cursor-pointer disabled:opacity-40"
+              >
+                + Row
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-blue-100 mb-1">
+                School / Institution Name *
+              </label>
+              <input
+                type="text"
+                list="delhi-ncr-schools-team"
+                value={schoolName}
+                onChange={(e) => setSchoolName(e.target.value)}
+                placeholder="Type school / institution name..."
+                className="w-full bg-white text-[#0B1B33] rounded-xl px-4 py-3 text-base font-heading font-bold outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-blue-100 mb-1">
+                Head Delegate / Faculty Advisor Name *
+              </label>
+              <input
+                type="text"
+                value={headDelegateName}
+                onChange={(e) => setHeadDelegateName(e.target.value)}
+                placeholder="Head delegate / Faculty advisor name"
+                className="w-full bg-white text-[#0B1B33] rounded-xl px-4 py-3 text-base font-medium outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Spreadsheet Table */}
+          <div className="bg-white text-[#0B1B33] rounded-2xl overflow-x-auto border border-neutral-300 shadow-lg">
+            <table className="w-full border-collapse text-xs sm:text-sm min-w-[1400px]">
+              <thead className="bg-[#0F4C96] text-white">
+                <tr>
+                  <th className="border border-white/15 px-2.5 py-2.5 text-left font-bold w-10">#</th>
+                  <th className="border border-white/15 px-2.5 py-2.5 text-left font-bold min-w-[160px]">Full Name *</th>
+                  <th className="border border-white/15 px-2.5 py-2.5 text-left font-bold min-w-[180px]">Email *</th>
+                  <th className="border border-white/15 px-2.5 py-2.5 text-left font-bold min-w-[130px]">Phone *</th>
+                  <th className="border border-white/15 px-2.5 py-2.5 text-left font-bold w-20">Class</th>
+                  <th className="border border-white/15 px-2.5 py-2.5 text-left font-bold w-24">Past MUNs</th>
+                  {committees.length >= 3 && (
+                    <>
+                      <th className="border border-white/15 px-2.5 py-2.5 text-left font-bold min-w-[340px]">Preference 1 (Committee &amp; 3 Portfolios) *</th>
+                      <th className="border border-white/15 px-2.5 py-2.5 text-left font-bold min-w-[340px]">Preference 2 (Committee &amp; 3 Portfolios) *</th>
+                      <th className="border border-white/15 px-2.5 py-2.5 text-left font-bold min-w-[340px]">Preference 3 (Committee &amp; 3 Portfolios) *</th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {members.slice(0, teamSize).map((m, rIdx) => (
+                  <tr key={rIdx} className={rIdx % 2 === 0 ? "bg-white" : "bg-[#F8FBFF]"}>
+                    <td className="border border-neutral-200 px-2.5 py-2 font-bold text-neutral-500 text-center">
+                      {rIdx + 1}
+                    </td>
+                    <td className="border border-neutral-200 p-0">
+                      <input
+                        type="text"
+                        data-grid-row={rIdx}
+                        data-grid-col={0}
+                        onKeyDown={(e) => handleGridKeyDown(e, rIdx, 0)}
+                        value={m.name}
+                        onChange={(e) => updateMemberField(rIdx, { name: e.target.value })}
+                        placeholder="Delegate name"
+                        className="w-full px-2.5 py-2.5 bg-transparent outline-none focus:bg-[#EAF1FB] focus:ring-2 focus:ring-inset focus:ring-[#1560BD] font-semibold"
+                      />
+                    </td>
+                    <td className="border border-neutral-200 p-0">
+                      <input
+                        type="email"
+                        data-grid-row={rIdx}
+                        data-grid-col={1}
+                        onKeyDown={(e) => handleGridKeyDown(e, rIdx, 1)}
+                        value={m.email}
+                        onChange={(e) => updateMemberField(rIdx, { email: e.target.value })}
+                        placeholder="email@school.edu"
+                        className="w-full px-2.5 py-2.5 bg-transparent outline-none focus:bg-[#EAF1FB] focus:ring-2 focus:ring-inset focus:ring-[#1560BD]"
+                      />
+                    </td>
+                    <td className="border border-neutral-200 p-0">
+                      <input
+                        type="tel"
+                        data-grid-row={rIdx}
+                        data-grid-col={2}
+                        onKeyDown={(e) => handleGridKeyDown(e, rIdx, 2)}
+                        value={m.phone}
+                        onChange={(e) => updateMemberField(rIdx, { phone: e.target.value })}
+                        placeholder="9876543210"
+                        className="w-full px-2.5 py-2.5 bg-transparent outline-none focus:bg-[#EAF1FB] focus:ring-2 focus:ring-inset focus:ring-[#1560BD]"
+                      />
+                    </td>
+                    <td className="border border-neutral-200 p-0">
+                      <select
+                        data-grid-row={rIdx}
+                        data-grid-col={3}
+                        onKeyDown={(e) => handleGridKeyDown(e, rIdx, 3)}
+                        value={m.classYear}
+                        onChange={(e) => updateMemberField(rIdx, { classYear: e.target.value })}
+                        className="w-full px-2 py-2.5 bg-transparent outline-none focus:bg-[#EAF1FB] font-semibold"
+                      >
+                        {["6", "7", "8", "9", "10", "11", "12"].map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="border border-neutral-200 p-0">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        data-grid-row={rIdx}
+                        data-grid-col={4}
+                        onKeyDown={(e) => handleGridKeyDown(e, rIdx, 4)}
+                        value={m.experienceMuns}
+                        onChange={(e) =>
+                          updateMemberField(rIdx, { experienceMuns: e.target.value.replace(/\D/g, "") })
+                        }
+                        placeholder="0"
+                        className="w-full px-2.5 py-2.5 bg-transparent outline-none focus:bg-[#EAF1FB] focus:ring-2 focus:ring-inset focus:ring-[#1560BD] text-center font-semibold"
+                      />
+                    </td>
+
+                    {committees.length >= 3 &&
+                      [1, 2, 3].map((rank) => {
+                        const baseCol = 5 + (rank - 1) * 4;
+                        const commKey = `pref${rank}Comm` as "pref1Comm" | "pref2Comm" | "pref3Comm";
+                        const p1Key = `pref${rank}Port1` as "pref1Port1" | "pref2Port1" | "pref3Port1";
+                        const p2Key = `pref${rank}Port2` as "pref1Port2" | "pref2Port2" | "pref3Port2";
+                        const p3Key = `pref${rank}Port3` as "pref1Port3" | "pref2Port3" | "pref3Port3";
+                        const commId = m[commKey];
+                        const otherComms = [1, 2, 3]
+                          .filter((r) => r !== rank)
+                          .map((r) => m[`pref${r}Comm` as "pref1Comm" | "pref2Comm" | "pref3Comm"]);
+
+                        return (
+                          <td key={rank} className="border border-neutral-200 p-1.5">
+                            <div className="grid grid-cols-4 gap-1">
+                              <select
+                                data-grid-row={rIdx}
+                                data-grid-col={baseCol}
+                                onKeyDown={(e) => handleGridKeyDown(e, rIdx, baseCol)}
+                                value={commId}
+                                onChange={(e) =>
+                                  updateMemberField(rIdx, {
+                                    [commKey]: e.target.value,
+                                    [p1Key]: "",
+                                    [p2Key]: "",
+                                    [p3Key]: "",
+                                  } as Partial<TeamMember>)
+                                }
+                                className="bg-neutral-100 rounded px-1.5 py-1.5 text-xs font-bold outline-none focus:ring-1 focus:ring-[#1560BD]"
+                              >
+                                <option value="">Comm</option>
+                                {committees
+                                  .filter((c) => !otherComms.includes(c.id))
+                                  .map((c) => (
+                                    <option key={c.id} value={c.id}>{c.name}</option>
+                                  ))}
+                              </select>
+
+                              {[p1Key, p2Key, p3Key].map((pk, pIdx) => {
+                                const otherPorts = [p1Key, p2Key, p3Key]
+                                  .filter((k) => k !== pk)
+                                  .map((k) => m[k]);
+                                const opts = getPortOptions(commId, otherPorts);
+                                return (
+                                  <select
+                                    key={pk}
+                                    data-grid-row={rIdx}
+                                    data-grid-col={baseCol + 1 + pIdx}
+                                    onKeyDown={(e) => handleGridKeyDown(e, rIdx, baseCol + 1 + pIdx)}
+                                    value={m[pk]}
+                                    onChange={(e) =>
+                                      updateMemberField(rIdx, { [pk]: e.target.value } as Partial<TeamMember>)
+                                    }
+                                    className="bg-neutral-100 rounded px-1.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-[#1560BD]"
+                                  >
+                                    <option value="">P{pIdx + 1}</option>
+                                    {opts.map((o) => (
+                                      <option key={o.id} value={o.id}>
+                                        {o.name}{o.isTaken ? " (Taken)" : ""}
+                                      </option>
+                                    ))}
+                                  </select>
+                                );
+                              })}
+                            </div>
+                          </td>
+                        );
+                      })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {errorMsg && (
+            <div className="p-3.5 bg-[#FFD23F] text-[#0B1B33] rounded-xl text-sm font-bold">
+              {errorMsg}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-4 pt-1">
+            <p className="text-xs text-blue-100 max-w-xl">
+              By confirming, you represent that all student delegates have valid parental/guardian consent under our{" "}
+              <Link href="/terms" target="_blank" className="text-[#FFD23F] underline font-bold">
+                Terms &amp; Conditions
+              </Link>.
+            </p>
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => {
+                setErrorMsg("");
+                if (!schoolName.trim() || schoolName.trim().length < 2) {
+                  setErrorMsg("Please enter a valid school/institution name.");
+                  return;
+                }
+                if (!headDelegateName.trim() || headDelegateName.trim().length < 2) {
+                  setErrorMsg("Please enter a valid head delegate / advisor name.");
+                  return;
+                }
+                const incompleteIndex = members.slice(0, teamSize).findIndex((m) => !m.hasDetails);
+                if (incompleteIndex !== -1) {
+                  setErrorMsg(
+                    `Row ${incompleteIndex + 1} is incomplete. Please fill Name, Email, Phone, and 3 distinct Committee & Portfolio preferences for every delegate.`
+                  );
+                  return;
+                }
+                handleConfirmTeam();
+              }}
+              className="bg-[#FFD23F] hover:bg-yellow-400 text-[#0B1B33] font-heading font-extrabold text-lg px-8 py-3.5 rounded-xl cursor-pointer shrink-0 disabled:opacity-50"
+            >
+              {isSubmitting ? "Submitting..." : `Confirm ${teamSize} Delegates (₹${totalFee.toLocaleString("en-IN")})`}
+            </button>
+          </div>
+        </div>
+
+        {/* MOBILE FLOW */}
+        <div className="md:hidden flex-1 flex flex-col">
 
         {step === "delegates" ? (
           <div className="flex-1 flex flex-col justify-between pt-5">
@@ -781,6 +1135,7 @@ export default function SchoolTeamRegistrationPage() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </main>
   );

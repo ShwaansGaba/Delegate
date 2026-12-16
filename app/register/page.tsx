@@ -177,6 +177,62 @@ export default function IndividualRegisterPage() {
     }
   };
 
+  const handleContinuousKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement | HTMLSelectElement>,
+    idx: number
+  ) => {
+    const isSelect = e.currentTarget.tagName === "SELECT";
+    if (e.key === "ArrowUp" && (!isSelect || e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      document.querySelector<HTMLElement>(`[data-ind-field="${Math.max(0, idx - 1)}"]`)?.focus();
+    } else if ((e.key === "ArrowDown" || e.key === "Enter") && (!isSelect || e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      document.querySelector<HTMLElement>(`[data-ind-field="${Math.min(17, idx + 1)}"]`)?.focus();
+    }
+  };
+
+  const handleContinuousSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    if (!name.trim() || name.trim().length < 2) {
+      setErrorMsg("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!school.trim() || school.trim().length < 2) {
+      setErrorMsg("Please enter or select your school.");
+      return;
+    }
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (!phone.trim() || phone.trim().replace(/\D/g, "").length < 8) {
+      setErrorMsg("Please enter a valid phone number (at least 8 digits).");
+      return;
+    }
+    if (
+      !pref1Comm || !pref1Port1 || !pref1Port2 || !pref1Port3 ||
+      !pref2Comm || !pref2Port1 || !pref2Port2 || !pref2Port3 ||
+      !pref3Comm || !pref3Port1 || !pref3Port2 || !pref3Port3
+    ) {
+      setErrorMsg("Please complete all 3 committee preferences and 3 portfolio choices for each.");
+      return;
+    }
+    if (new Set([pref1Comm, pref2Comm, pref3Comm]).size !== 3) {
+      setErrorMsg("Please choose 3 distinct committees.");
+      return;
+    }
+    if (
+      new Set([pref1Port1, pref1Port2, pref1Port3]).size !== 3 ||
+      new Set([pref2Port1, pref2Port2, pref2Port3]).size !== 3 ||
+      new Set([pref3Port1, pref3Port2, pref3Port3]).size !== 3
+    ) {
+      setErrorMsg("Please choose 3 distinct portfolios within each committee.");
+      return;
+    }
+    await handleConfirmRegistration();
+  };
+
   const handleConfirmRegistration = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
@@ -303,7 +359,7 @@ export default function IndividualRegisterPage() {
       }}
       data-bg-effect={event.branding?.backgroundImageUrl ? "none" : bgEffect}
     >
-      <div className="max-w-[420px] sm:max-w-md w-full mx-auto flex-1 flex flex-col justify-between">
+      <div className="max-w-[420px] md:max-w-3xl w-full mx-auto flex-1 flex flex-col justify-between">
         {/* Custom Organization / School Logo at Top */}
         {event.branding?.logoUrl && (
           <div className="flex justify-center pt-1 pb-2">
@@ -315,15 +371,17 @@ export default function IndividualRegisterPage() {
           </div>
         )}
 
-        {/* Progress bar with back arrow */}
-        <ProgressBar
-          currentStep={step}
-          totalSteps={totalSteps}
-          onBack={handleBack}
-        />
+        {/* Progress bar with back arrow (mobile) */}
+        <div className="md:hidden">
+          <ProgressBar
+            currentStep={step}
+            totalSteps={totalSteps}
+            onBack={handleBack}
+          />
+        </div>
 
         {/* Conference Header Card */}
-        <div className="bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 mt-2 mb-1 text-white flex items-center justify-between">
+        <div className="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 mt-2 mb-1 text-white flex items-center justify-between">
           <div className="truncate mr-2">
             <span className="text-[11px] sm:text-xs uppercase tracking-wider text-blue-200 block font-bold">Registering for</span>
             <span className="text-sm sm:text-base font-heading font-extrabold truncate block">{event.name || "MUN Conference"}</span>
@@ -339,6 +397,243 @@ export default function IndividualRegisterPage() {
             {errorMsg}
           </div>
         )}
+
+        {/* DESKTOP / LAPTOP CONTINUOUS SINGLE-PAGE FORM */}
+        <form onSubmit={handleContinuousSubmit} className="hidden md:block space-y-6 pt-5 pb-10">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-4xl font-heading font-extrabold text-white">
+                Delegate Registration
+              </h1>
+              <p className="text-blue-100 text-sm mt-1">
+                Complete your details and committee preferences below. Use Up/Down arrow keys to jump between fields.
+              </p>
+            </div>
+            <Link href="/conferences" className="text-sm font-bold text-[#FFD23F] hover:underline">
+              ← Back to Events
+            </Link>
+          </div>
+
+          <div className="bg-white text-[#0B1B33] rounded-3xl p-7 space-y-5 shadow-xl">
+            <h2 className="text-xl font-heading font-extrabold border-b border-neutral-100 pb-2">
+              1. Personal &amp; School Details
+            </h2>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">Full Name *</label>
+                <input
+                  type="text"
+                  data-ind-field={0}
+                  onKeyDown={(e) => handleContinuousKeyDown(e, 0)}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Aarav Mehta"
+                  className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-bold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">School / Institution *</label>
+                <input
+                  type="text"
+                  list="delhi-ncr-schools-ind-desktop"
+                  data-ind-field={1}
+                  onKeyDown={(e) => handleContinuousKeyDown(e, 1)}
+                  value={school}
+                  onChange={(e) => setSchool(e.target.value)}
+                  placeholder="Type school name..."
+                  className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-bold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                />
+                <datalist id="delhi-ncr-schools-ind-desktop">
+                  {DELHI_NCR_SCHOOLS.map((s) => (
+                    <option key={s} value={s} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">Email Address *</label>
+                <input
+                  type="email"
+                  data-ind-field={2}
+                  onKeyDown={(e) => handleContinuousKeyDown(e, 2)}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="aarav@example.com"
+                  className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-medium outline-none focus:ring-2 focus:ring-[#1560BD]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">Phone Number *</label>
+                <input
+                  type="tel"
+                  data-ind-field={3}
+                  onKeyDown={(e) => handleContinuousKeyDown(e, 3)}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="98765 43210"
+                  className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-medium outline-none focus:ring-2 focus:ring-[#1560BD]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">Class</label>
+                <select
+                  data-ind-field={4}
+                  onKeyDown={(e) => handleContinuousKeyDown(e, 4)}
+                  value={classYear}
+                  onChange={(e) => setClassYear(e.target.value)}
+                  className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-bold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                >
+                  {["6", "7", "8", "9", "10", "11", "12"].map((c) => (
+                    <option key={c} value={c}>Class {c}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-600 mb-1">Past MUNs Attended</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  data-ind-field={5}
+                  onKeyDown={(e) => handleContinuousKeyDown(e, 5)}
+                  value={experienceMunsInput}
+                  onChange={(e) => setExperienceMunsInput(e.target.value.replace(/\D/g, ""))}
+                  placeholder="0"
+                  className="w-full bg-neutral-100 rounded-xl px-4 py-3 text-base font-bold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                />
+              </div>
+            </div>
+
+            {/* Committee Preferences 1, 2, 3 */}
+            <h2 className="text-xl font-heading font-extrabold border-b border-neutral-100 pb-2 pt-3">
+              2. Committee &amp; Portfolio Preferences
+            </h2>
+
+            {[
+              {
+                rank: 1,
+                comm: pref1Comm,
+                setComm: (v: string) => {
+                  setPref1Comm(v);
+                  setPref1Port1("");
+                  setPref1Port2("");
+                  setPref1Port3("");
+                },
+                p1: pref1Port1,
+                setP1: setPref1Port1,
+                p2: pref1Port2,
+                setP2: setPref1Port2,
+                p3: pref1Port3,
+                setP3: setPref1Port3,
+                excludeComms: [] as string[],
+                baseIdx: 6,
+              },
+              {
+                rank: 2,
+                comm: pref2Comm,
+                setComm: (v: string) => {
+                  setPref2Comm(v);
+                  setPref2Port1("");
+                  setPref2Port2("");
+                  setPref2Port3("");
+                },
+                p1: pref2Port1,
+                setP1: setPref2Port1,
+                p2: pref2Port2,
+                setP2: setPref2Port2,
+                p3: pref2Port3,
+                setP3: setPref2Port3,
+                excludeComms: [pref1Comm].filter(Boolean),
+                baseIdx: 10,
+              },
+              {
+                rank: 3,
+                comm: pref3Comm,
+                setComm: (v: string) => {
+                  setPref3Comm(v);
+                  setPref3Port1("");
+                  setPref3Port2("");
+                  setPref3Port3("");
+                },
+                p1: pref3Port1,
+                setP1: setPref3Port1,
+                p2: pref3Port2,
+                setP2: setPref3Port2,
+                p3: pref3Port3,
+                setP3: setPref3Port3,
+                excludeComms: [pref1Comm, pref2Comm].filter(Boolean),
+                baseIdx: 14,
+              },
+            ].map((pref) => (
+              <div key={pref.rank} className="bg-[#F4F8FE] border border-[#D6E6F9] rounded-2xl p-4 space-y-3">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-[#1560BD]">
+                  Preference {pref.rank} *
+                </div>
+                <div className="grid grid-cols-4 gap-3">
+                  <select
+                    data-ind-field={pref.baseIdx}
+                    onKeyDown={(e) => handleContinuousKeyDown(e, pref.baseIdx)}
+                    value={pref.comm}
+                    onChange={(e) => pref.setComm(e.target.value)}
+                    className="bg-white border border-neutral-200 rounded-xl px-3 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                  >
+                    <option value="">Select Committee</option>
+                    {committees
+                      .filter((c) => !pref.excludeComms.includes(c.id))
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                  </select>
+
+                  {[
+                    { val: pref.p1, set: pref.setP1, excl: [pref.p2, pref.p3], label: "1st Portfolio", offset: 1 },
+                    { val: pref.p2, set: pref.setP2, excl: [pref.p1, pref.p3], label: "2nd Portfolio", offset: 2 },
+                    { val: pref.p3, set: pref.setP3, excl: [pref.p1, pref.p2], label: "3rd Portfolio", offset: 3 },
+                  ].map((pItem) => (
+                    <select
+                      key={pItem.offset}
+                      data-ind-field={pref.baseIdx + pItem.offset}
+                      onKeyDown={(e) => handleContinuousKeyDown(e, pref.baseIdx + pItem.offset)}
+                      value={pItem.val}
+                      onChange={(e) => pItem.set(e.target.value)}
+                      className="bg-white border border-neutral-200 rounded-xl px-3 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[#1560BD]"
+                    >
+                      <option value="">{pItem.label}</option>
+                      {getPortOptions(pref.comm, pItem.excl.filter(Boolean)).map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.name}{o.isTaken ? " (Taken)" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            <div className="pt-3 border-t border-neutral-100 flex items-center justify-between gap-4">
+              <div className="text-xs text-neutral-500">
+                By submitting, you confirm parental/guardian consent (if under 18) and agree to our{" "}
+                <Link href="/terms" target="_blank" className="text-[#1560BD] font-bold underline">
+                  Terms &amp; Conditions
+                </Link>.
+              </div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="bg-[#FFD23F] hover:bg-yellow-400 text-[#0B1B33] font-heading font-extrabold text-lg px-8 py-3.5 rounded-xl cursor-pointer shrink-0 disabled:opacity-50"
+              >
+                {isSubmitting ? "Submitting..." : `Confirm Registration (₹${(event.fee || 2500).toLocaleString("en-IN")})`}
+              </button>
+            </div>
+          </div>
+        </form>
+
+        {/* MOBILE 1-QUESTION-PER-SCREEN WIZARD */}
+        <div className="md:hidden flex-1 flex flex-col">
 
         {/* STEP 1: What is your name? (Page 3) */}
         {step === 1 && (
@@ -733,6 +1028,7 @@ export default function IndividualRegisterPage() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </main>
   );
