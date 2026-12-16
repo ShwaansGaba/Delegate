@@ -17,7 +17,7 @@ export default function ForDelegatesPage() {
 
       {/* Delegate Hero */}
       <section className="bg-[#1560BD] text-white pt-14 sm:pt-20 pb-16 sm:pb-24">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <h1 className="font-heading font-extrabold text-4xl sm:text-6xl tracking-tight leading-tight">
             Register for MUNs{" "}
             <span className="text-[#FFD23F] block sm:inline">without checking messy matrices.</span>
@@ -43,97 +43,109 @@ export default function ForDelegatesPage() {
         </div>
       </section>
 
-      {/* Why Delegato is Easier for Delegates */}
+      {/* Why Delegato is Easier for Delegates (Editorial Numbered List, No Cards) */}
       <section className="bg-white text-[#0B1B33] py-16 sm:py-24">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <ScrollPop>
             <h2 className="font-heading font-extrabold text-3xl sm:text-5xl text-[#0B1B33] tracking-tight">
               No more outdated Google Sheets matrices
             </h2>
           </ScrollPop>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <div className="mt-12 sm:mt-16 space-y-12 sm:space-y-16">
             <ScrollPop delayMs={60}>
-              <div className="bg-[#EAF1FB] rounded-2xl p-6 sm:p-8 border border-[#C6DCF7] h-full">
-                <div className="font-heading font-extrabold text-3xl text-[#1560BD]">01</div>
-                <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#0B1B33] mt-3">
-                  Live Portfolio Availability
-                </h3>
-                <p className="text-base text-neutral-700 mt-3 leading-relaxed">
-                  See which countries and portfolios are actually open while you fill the form. No guessing from unedited spreadsheets.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-8">
+                <div className="font-heading font-extrabold text-5xl sm:text-6xl text-[#1560BD] shrink-0 leading-none">
+                  1
+                </div>
+                <div>
+                  <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0B1B33]">
+                    Live portfolio availability
+                  </h3>
+                  <p className="text-base sm:text-lg text-neutral-700 mt-2 leading-relaxed">
+                    See which countries and portfolios are open while you fill the form. No guessing from unedited spreadsheets.
+                  </p>
+                </div>
               </div>
             </ScrollPop>
 
             <ScrollPop delayMs={120}>
-              <div className="bg-[#EAF1FB] rounded-2xl p-6 sm:p-8 border border-[#C6DCF7] h-full">
-                <div className="font-heading font-extrabold text-3xl text-[#1560BD]">02</div>
-                <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#0B1B33] mt-3">
-                  Two-Minute Mobile Form
-                </h3>
-                <p className="text-base text-neutral-700 mt-3 leading-relaxed">
-                  Built for phones: pick your school from autofill, rank 3 committees and 3 portfolios each, and submit in one flow.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-8">
+                <div className="font-heading font-extrabold text-5xl sm:text-6xl text-[#1560BD] shrink-0 leading-none">
+                  2
+                </div>
+                <div>
+                  <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0B1B33]">
+                    Two-minute mobile form
+                  </h3>
+                  <p className="text-base sm:text-lg text-neutral-700 mt-2 leading-relaxed">
+                    Pick your school from autofill, rank 3 committees and 3 portfolios each, and submit on your phone.
+                  </p>
+                </div>
               </div>
             </ScrollPop>
 
             <ScrollPop delayMs={180}>
-              <div className="bg-[#EAF1FB] rounded-2xl p-6 sm:p-8 border border-[#C6DCF7] h-full">
-                <div className="font-heading font-extrabold text-3xl text-[#1560BD]">03</div>
-                <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#0B1B33] mt-3">
-                  Instant Placard Status
-                </h3>
-                <p className="text-base text-neutral-700 mt-3 leading-relaxed">
-                  Use your registration ID anytime to verify payment approval and download your committee background guide.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-8">
+                <div className="font-heading font-extrabold text-5xl sm:text-6xl text-[#1560BD] shrink-0 leading-none">
+                  3
+                </div>
+                <div>
+                  <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0B1B33]">
+                    Instant placard status
+                  </h3>
+                  <p className="text-base sm:text-lg text-neutral-700 mt-2 leading-relaxed">
+                    Use your registration ID anytime to check payment approval and view your allotted committee and background guide.
+                  </p>
+                </div>
               </div>
             </ScrollPop>
           </div>
         </div>
       </section>
 
-      {/* Delegate Resources: Browse, Research, Blog */}
+      {/* Delegate Resources: Thin Rules List, No Cards */}
       <section className="bg-[#1560BD] text-white py-16 sm:py-24">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <ScrollPop>
             <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-white">
-              Everything you need before Day 1
+              Before Day 1
             </h2>
           </ScrollPop>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="mt-10">
             <Link
               href="/conferences"
-              className="bg-[#0F4C96] border border-white/20 hover:border-[#FFD23F] rounded-2xl p-6 sm:p-7 transition-colors block"
+              className="block py-7 border-t border-white/20 group"
             >
-              <h3 className="font-heading font-extrabold text-2xl text-[#FFD23F]">
-                Browse Other Events →
-              </h3>
-              <p className="text-base text-blue-100 mt-2 leading-relaxed">
+              <div className="font-heading font-extrabold text-2xl text-[#FFD23F] group-hover:underline">
+                Browse other events →
+              </div>
+              <p className="text-base sm:text-lg text-blue-100 mt-1.5">
                 Filter upcoming MUNs by city, dates, delegate fee, and live available seats.
               </p>
             </Link>
 
             <Link
               href="/research"
-              className="bg-[#0F4C96] border border-white/20 hover:border-[#FFD23F] rounded-2xl p-6 sm:p-7 transition-colors block"
+              className="block py-7 border-t border-white/20 group"
             >
-              <h3 className="font-heading font-extrabold text-2xl text-[#FFD23F]">
-                MUN Research Hub →
-              </h3>
-              <p className="text-base text-blue-100 mt-2 leading-relaxed">
-                Genuine UN treaties, ICJ cases, SIPRI data, and Indian parliamentary briefs by committee.
+              <div className="font-heading font-extrabold text-2xl text-[#FFD23F] group-hover:underline">
+                MUN Research →
+              </div>
+              <p className="text-base sm:text-lg text-blue-100 mt-1.5">
+                Primary UN treaties, ICJ cases, SIPRI data, and Indian parliamentary briefs by committee.
               </p>
             </Link>
 
             <Link
               href="/blog"
-              className="bg-[#0F4C96] border border-white/20 hover:border-[#FFD23F] rounded-2xl p-6 sm:p-7 transition-colors block"
+              className="block py-7 border-t border-b border-white/20 group"
             >
-              <h3 className="font-heading font-extrabold text-2xl text-[#FFD23F]">
+              <div className="font-heading font-extrabold text-2xl text-[#FFD23F] group-hover:underline">
                 Delegato Weekly Blog →
-              </h3>
-              <p className="text-base text-blue-100 mt-2 leading-relaxed">
+              </div>
+              <p className="text-base sm:text-lg text-blue-100 mt-1.5">
                 Practical guides on ranking preferences, opening speeches, and committee strategy.
               </p>
             </Link>
