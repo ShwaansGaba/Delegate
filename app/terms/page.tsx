@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Link from "next/link";
-import { DelegatoHorizontalLogo } from "@/components/ui/DelegatoBrand";
-import { ArrowLeft, Shield, FileText } from "lucide-react";
+import { PublicNavbar } from "@/components/layout/PublicNavbar";
+import { PublicFooter } from "@/components/layout/PublicFooter";
 
 export default function TermsAndConditionsPage() {
   useEffect(() => {
@@ -11,47 +10,31 @@ export default function TermsAndConditionsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0B1B33] text-neutral-200 font-sans antialiased selection:bg-[#FFD23F] selection:text-[#0B1B33]">
-      {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-[#0B1B33]/90 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group" aria-label="Delegato Home">
-            <DelegatoHorizontalLogo className="h-7 w-auto" />
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-neutral-300 hover:text-[#FFD23F] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Delegato</span>
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#1560BD] text-white font-body flex flex-col">
+      <PublicNavbar />
 
-      {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-        {/* Document Header Card */}
-        <div className="bg-[#1560BD]/20 border border-[#1560BD]/40 rounded-3xl p-6 sm:p-10 mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFD23F]/10 border border-[#FFD23F]/30 text-[#FFD23F] text-xs font-bold uppercase tracking-wider mb-4">
-            <Shield className="w-3.5 h-3.5" />
-            <span>Legal Agreement</span>
-          </div>
+      {/* Blue Brand Header */}
+      <section className="bg-[#1560BD] pt-12 sm:pt-16 pb-10">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <h1 className="text-3xl sm:text-5xl font-heading font-extrabold text-white tracking-tight leading-tight">
-            Terms & Conditions of Service
+            Terms &amp; Conditions of Service
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-neutral-300">
+          <p className="mt-3 text-base text-blue-100">
             <strong>Effective Date:</strong> 10 November 2026 &nbsp;|&nbsp; <strong>Last Updated:</strong> 10 November 2026
           </p>
-          <div className="mt-4 p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs sm:text-sm leading-relaxed">
-            <strong>Important Legal Notice:</strong> Please read these Terms and Conditions carefully. By accessing, browsing, registering for an account, organizing an event, or submitting an attendee application on Delegato, you acknowledge that you have read, understood, and agree to be legally bound by this agreement in its entirety. If you do not agree, you must immediately cease using the platform.
-          </div>
+          <p className="mt-5 text-base text-blue-100 leading-relaxed max-w-3xl border-l-4 border-[#FFD23F] pl-4">
+            <strong className="text-[#0B1B33]">Important Legal Notice:</strong> Please read these Terms and Conditions carefully. By accessing, browsing, registering for an account, organizing an event, or submitting an attendee application on Delegato, you acknowledge that you have read, understood, and agree to be legally bound by this agreement in its entirety. If you do not agree, you must immediately cease using the platform.
+          </p>
         </div>
+      </section>
 
-        {/* Legal Text Body */}
-        <article className="prose prose-invert max-w-none space-y-10 text-neutral-300 text-sm sm:text-base leading-relaxed">
+      {/* White Editorial Legal Document Body */}
+      <main className="bg-white text-[#0B1B33] py-12 sm:py-16 flex-1">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        <article className="max-w-none space-y-10 text-neutral-700 text-base leading-relaxed">
           {/* Section 1 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               1. Identity of the Proprietorship & The Platform
             </h2>
             <p>
@@ -59,14 +42,14 @@ export default function TermsAndConditionsPage() {
             </p>
             <p>
               Official legal communication and grievance correspondence can be directed to: <br />
-              <strong>Contact Email:</strong> <a href="mailto:sankalpdigitech@gmail.com" className="text-[#FFD23F] underline">sankalpdigitech@gmail.com</a> <br />
+              <strong>Contact Email:</strong> <a href="mailto:sankalpdigitech@gmail.com" className="text-[#1560BD] font-bold underline">sankalpdigitech@gmail.com</a> <br />
               <strong>Operating Jurisdiction:</strong> New Delhi, National Capital Territory of Delhi, India.
             </p>
           </section>
 
           {/* Section 2 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               2. Contractual Nature & Acceptance of Terms
             </h2>
             <p>
@@ -79,20 +62,20 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 3 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               3. Eligibility, Minors & Explicit Parental / Guardian Consent
             </h2>
             <p>
               The Platform hosts educational simulations, Model United Nations conferences, academic debates, and youth leadership forums that frequently involve students in secondary and senior-secondary schools (typically classes 6 through 12, who are minors under the age of 18 years under the <strong>Majority Act, 1875</strong>).
             </p>
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5 space-y-2">
-              <h3 className="font-heading font-bold text-white text-base">
+            <div className="bg-[#F4F8FE] border-l-4 border-[#1560BD] p-4 sm:p-5 space-y-2">
+              <h3 className="font-heading font-bold text-[#0B1B33] text-base">
                 Mandatory Minor Representation & Parental Consent Warranty:
               </h3>
-              <p className="text-xs sm:text-sm text-neutral-300">
+              <p className="text-xs sm:text-sm text-neutral-700">
                 If an attendee or delegate registering on Delegato is under 18 years of age:
               </p>
-              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-neutral-300">
+              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-neutral-700">
                 <li>
                   The minor user and the user&apos;s legal parent or guardian expressly warrant and represent that the parent or legal guardian has reviewed and approved these Terms &amp; Conditions and gives full consent for the minor&apos;s participation, data submission, and registration.
                 </li>
@@ -111,16 +94,16 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 4 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               4. Intermediary Status & Platform Role (Safe Harbor Protection)
             </h2>
             <p>
               <strong>Delegato is strictly a technical intermediary and SaaS software provider</strong> under Section 2(1)(w) of the <strong>Information Technology Act, 2000</strong>. Delegato provides digital infrastructure, allotment visualization matrices, forms, and conference workflow management tools.
             </p>
-            <p className="text-neutral-200">
+            <p className="text-neutral-800">
               <strong>What Delegato is NOT:</strong>
             </p>
-            <ul className="list-disc pl-5 space-y-2 text-neutral-300">
+            <ul className="list-disc pl-5 space-y-2 text-neutral-700">
               <li>
                 Delegato is <strong>not an organizer, promoter, partner, joint venturer, employer, agent, or sponsor</strong> of any Model United Nations, conference, or student event hosted on or discovered through the Platform.
               </li>
@@ -135,17 +118,17 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 5 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               5. Dual Payment Architecture, Fee Handling & Complete Refund Disclaimer
             </h2>
             <p>
               Conferences listed on Delegato may utilize either direct off-platform payments (such as peer-to-peer UPI transfers, direct school bank remittances, or cash-on-desk) or integrated electronic payment gateways facilitated via third-party processors.
             </p>
-            <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-5 space-y-3 text-neutral-200">
+            <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-5 space-y-3 text-neutral-800">
               <h3 className="font-heading font-bold text-red-300 text-base">
                 Critical Financial & Refund Exclusions:
               </h3>
-              <ol className="list-decimal pl-5 space-y-2 text-xs sm:text-sm text-neutral-300">
+              <ol className="list-decimal pl-5 space-y-2 text-xs sm:text-sm text-neutral-700">
                 <li>
                   <strong>Independent Financial Relationship:</strong> The delegate registration fee, delegation deposit, or team fee is set exclusively by the independent event organizer. When a delegate pays, the contractual arrangement for event service delivery is solely between the attendee and the organizer.
                 </li>
@@ -164,13 +147,13 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 6 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               6. Portfolio Allotment Matrix & Organizer Discretion
             </h2>
             <p>
               Delegato equips secretariats with software tools, interactive seat matrix views, queue management, and automated allotment engines.
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-neutral-300">
+            <ul className="list-disc pl-5 space-y-1.5 text-neutral-700">
               <li>
                 <strong>No Guarantee of Desired Country or Committee:</strong> Delegates submit ranked preferences (e.g., UNSC Brazil, DISEC France). The Platform and the Proprietor do not warrant or guarantee that any applicant will receive their first, second, or third preference.
               </li>
@@ -185,13 +168,13 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 7 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               7. Organizer Responsibilities, Representations & Warranties
             </h2>
             <p>
               Any person, school, college, society, or student body creating, managing, or publishing a conference on Delegato represents, warrants, and covenants that:
             </p>
-            <ul className="list-disc pl-5 space-y-2 text-neutral-300">
+            <ul className="list-disc pl-5 space-y-2 text-neutral-700">
               <li>
                 They possess valid legal authority, institutional permissions, administrative sanctions, and venue rights to organize the specified conference.
               </li>
@@ -212,13 +195,13 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 8 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               8. Prohibited Platform Conduct & Account Sanctions
             </h2>
             <p>
               Users shall not engage in any of the following prohibited activities:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-neutral-300">
+            <ul className="list-disc pl-5 space-y-1.5 text-neutral-700">
               <li>Submitting fraudulent, fictitious, defamatory, or deceptive registration records.</li>
               <li>Uploading forged payment receipts, fake transaction IDs, or manipulated UPI screenshots.</li>
               <li>Interfering with, disrupting, or reverse-engineering platform source code, APIs, databases, or client-side bundles.</li>
@@ -232,7 +215,7 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 9 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               9. Intellectual Property Rights & License Grant
             </h2>
             <p>
@@ -245,7 +228,7 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 10 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               10. Data Processing, Privacy & Intermediary Transmission
             </h2>
             <p>
@@ -258,20 +241,20 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 11 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               11. Disclaimer of Warranties
             </h2>
-            <p className="uppercase text-xs sm:text-sm tracking-wide text-neutral-300 bg-neutral-900/60 p-4 rounded-2xl border border-white/10">
+            <p className="uppercase text-xs sm:text-sm tracking-wide text-neutral-700 bg-neutral-900/60 p-4 rounded-2xl border border-white/10">
               The Platform is provided strictly on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis without warranties of any kind, whether express, statutory, or implied, including but not limited to implied warranties of merchantability, fitness for a particular academic purpose, non-infringement, uptime, or error-free operation. We do not warrant that the platform will be uninterrupted, virus-free, secure, or that any conference will proceed as scheduled.
             </p>
           </section>
 
           {/* Section 12 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               12. Strict Limitation of Liability (Maximum Comprehensive Protection)
             </h2>
-            <div className="bg-neutral-900/80 border border-neutral-700 p-5 rounded-2xl space-y-3 text-neutral-300">
+            <div className="bg-neutral-900/80 border border-neutral-700 p-5 rounded-2xl space-y-3 text-neutral-700">
               <p>
                 To the fullest extent permitted by applicable law, in no event shall <strong>Shwaans Gaba</strong>, Delegato, their successors, assigns, agents, contractors, or developers be liable under any legal theory (whether in contract, tort, negligence, strict liability, or otherwise) for:
               </p>
@@ -290,13 +273,13 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 13 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               13. Complete User Indemnification
             </h2>
             <p>
               You agree to defend, indemnify, and hold harmless <strong>Shwaans Gaba</strong>, Delegato, and associated technical operators from and against any and all claims, damages, liabilities, losses, judgments, awards, fines, and expenses (including reasonable attorneys&apos; fees and court costs) arising out of or resulting from:
             </p>
-            <ul className="list-disc pl-5 space-y-1 text-neutral-300">
+            <ul className="list-disc pl-5 space-y-1 text-neutral-700">
               <li>Your breach or alleged breach of any provision of these Terms;</li>
               <li>Your registration, attendance, conduct, or disputes with any conference organizer, school, fellow delegate, or parent;</li>
               <li>Any event organized, advertised, or published by you on the Platform;</li>
@@ -307,18 +290,18 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 14 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               14. Dispute Resolution, Arbitration & Exclusive Jurisdiction
             </h2>
             <p>
               <strong>Governing Law:</strong> These Terms and Conditions shall be governed by, construed, and enforced exclusively in accordance with the substantive and procedural laws of the <strong>Republic of India</strong>, without regard to conflict of law principles.
             </p>
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
-              <h3 className="font-heading font-bold text-white text-base">
+            <div className="bg-[#F4F8FE] border-l-4 border-[#1560BD] p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+              <h3 className="font-heading font-bold text-[#0B1B33] text-base">
                 Two-Step Dispute Escalation Procedure:
               </h3>
               <p>
-                <strong>1. Informal Amicable Resolution:</strong> In the event of any controversy, claim, or dispute arising out of or relating to these Terms, the parties shall first attempt in good faith to resolve the dispute amicably by sending written notice to <a href="mailto:sankalpdigitech@gmail.com" className="text-[#FFD23F] underline">sankalpdigitech@gmail.com</a> for a period of not less than thirty (30) business days.
+                <strong>1. Informal Amicable Resolution:</strong> In the event of any controversy, claim, or dispute arising out of or relating to these Terms, the parties shall first attempt in good faith to resolve the dispute amicably by sending written notice to <a href="mailto:sankalpdigitech@gmail.com" className="text-[#1560BD] font-bold underline">sankalpdigitech@gmail.com</a> for a period of not less than thirty (30) business days.
               </p>
               <p>
                 <strong>2. Binding Sole Arbitration:</strong> If the dispute cannot be settled amicably within thirty (30) days, it shall be finally resolved by binding arbitration administered by a Sole Arbitrator appointed mutually or in accordance with the <strong>Arbitration and Conciliation Act, 1996</strong> (as amended). The seat, place, and venue of arbitration shall be <strong>New Delhi, India</strong>, and proceedings shall be conducted in English.
@@ -331,23 +314,23 @@ export default function TermsAndConditionsPage() {
 
           {/* Section 15 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               15. Statutory Grievance Redressal Mechanism
             </h2>
             <p>
               In satisfaction of Rule 3(2) of the <strong>Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021</strong>, the details of the designated Grievance Officer are set forth below:
             </p>
-            <div className="p-4 rounded-2xl bg-[#1560BD]/15 border border-[#1560BD]/30 space-y-1 text-xs sm:text-sm text-neutral-300">
-              <p><strong className="text-white">Designated Officer:</strong> Shwaans Gaba (Proprietor)</p>
-              <p><strong className="text-white">Trade Entity:</strong> Delegato (Sole Proprietorship)</p>
-              <p><strong className="text-white">Email Address:</strong> <a href="mailto:sankalpdigitech@gmail.com" className="text-[#FFD23F] underline">sankalpdigitech@gmail.com</a></p>
-              <p><strong className="text-white">Grievance Response Window:</strong> Acknowledgment within 24 hours; disposal/redressal within 15 days of receipt.</p>
+            <div className="p-4 rounded-2xl bg-[#F4F8FE] border-l-4 border-[#1560BD] space-y-1 text-xs sm:text-sm text-neutral-700">
+              <p><strong className="text-[#0B1B33]">Designated Officer:</strong> Shwaans Gaba (Proprietor)</p>
+              <p><strong className="text-[#0B1B33]">Trade Entity:</strong> Delegato (Sole Proprietorship)</p>
+              <p><strong className="text-[#0B1B33]">Email Address:</strong> <a href="mailto:sankalpdigitech@gmail.com" className="text-[#1560BD] font-bold underline">sankalpdigitech@gmail.com</a></p>
+              <p><strong className="text-[#0B1B33]">Grievance Response Window:</strong> Acknowledgment within 24 hours; disposal/redressal within 15 days of receipt.</p>
             </div>
           </section>
 
           {/* Section 16 */}
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white border-b border-white/10 pb-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-[#0B1B33] border-b border-neutral-200 pb-2">
               16. Modifications & Severability
             </h2>
             <p>
@@ -359,16 +342,10 @@ export default function TermsAndConditionsPage() {
           </section>
         </article>
 
-        {/* Bottom Footer Callout */}
-        <div className="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-neutral-400">
-          <p>© {new Date().getFullYear()} Delegato (Proprietor: Shwaans Gaba). All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
-            <Link href="/conferences" className="hover:text-white transition-colors">Conferences</Link>
-            <Link href="/login" className="hover:text-white transition-colors">Organizer Login</Link>
-          </div>
         </div>
       </main>
+
+      <PublicFooter />
     </div>
   );
 }
