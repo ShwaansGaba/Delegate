@@ -90,30 +90,79 @@ export default function OrganizerLayout({ children }: { children: React.ReactNod
         data-bg-effect={theme.backgroundEffect}
         data-card-style={theme.cardStyle || "solid"}
       >
-        <header className="theme-bg-sidebar border-b border-white/10 px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between sticky top-0 z-40 transition-colors duration-300">
-          <div className="flex items-center gap-3">
-            {isSetup && (
+        <header className="theme-bg-sidebar border-b border-white/10 px-3 sm:px-6 py-2.5 sm:py-3.5 sticky top-0 z-40 transition-colors duration-300">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {isSetup && (
+                <Link
+                  href="/organizer/conferences"
+                  className="text-xs sm:text-sm font-heading font-extrabold text-yellow-300 hover:text-yellow-200 uppercase tracking-wider py-1.5 px-2.5 sm:px-3 rounded-xl border border-yellow-300/40 hover:border-yellow-300/80 transition-colors flex items-center gap-1.5 shrink-0"
+                  title="Return to My Conferences"
+                >
+                  <span>← Back</span>
+                </Link>
+              )}
+              <Link href="/organizer/conferences" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity shrink-0">
+                <DelegatoHorizontalLogo className="h-7 sm:h-9 w-auto" />
+              </Link>
+            </div>
+
+            {/* Post-Login Top Tabs */}
+            <nav className="hidden lg:flex items-center gap-5 text-sm font-bold text-blue-100">
               <Link
                 href="/organizer/conferences"
-                className="text-xs sm:text-sm font-heading font-extrabold text-yellow-300 hover:text-yellow-200 uppercase tracking-wider py-1.5 px-3 rounded-xl border border-yellow-300/40 hover:border-yellow-300/80 transition-colors flex items-center gap-1.5 mr-1"
-                title="Return to My Conferences"
+                className={`hover:text-[#FFD23F] transition-colors ${
+                  isConferencesHub ? "text-[#FFD23F]" : ""
+                }`}
               >
-                <span>← My Conferences</span>
+                My Conferences
               </Link>
-            )}
-            <Link href="/organizer/conferences" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
-              <DelegatoHorizontalLogo className="h-8 sm:h-10 w-auto" />
-              <div className="border-l border-white/20 pl-3">
-                <div className="text-[11px] text-blue-200 font-bold uppercase tracking-wider">
-                  {isSetup ? (isConferenceCreated ? "Conference" : "Conference Setup") : "My Conferences"}
-                </div>
-              </div>
-            </Link>
+              <Link href="/features" className="hover:text-[#FFD23F] transition-colors">
+                Features
+              </Link>
+              <Link href="/conferences" className="hover:text-[#FFD23F] transition-colors">
+                Browse Events
+              </Link>
+              <Link href="/research" className="hover:text-[#FFD23F] transition-colors">
+                Research
+              </Link>
+              <Link href="/blog" className="hover:text-[#FFD23F] transition-colors">
+                Blog
+              </Link>
+              <Link href="/contact" className="hover:text-[#FFD23F] transition-colors">
+                Contact Us
+              </Link>
+            </nav>
+
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <AccountMenu />
+            </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <AccountMenu />
-          </div>
+          {/* Mobile Post-Login Quick Scroll Tabs */}
+          <nav className="lg:hidden flex items-center gap-4 overflow-x-auto pt-2.5 mt-2 border-t border-white/10 text-xs font-bold text-blue-100 whitespace-nowrap pb-0.5">
+            <Link
+              href="/organizer/conferences"
+              className={isConferencesHub ? "text-[#FFD23F]" : "hover:text-white"}
+            >
+              My Conferences
+            </Link>
+            <Link href="/features" className="hover:text-white">
+              Features
+            </Link>
+            <Link href="/conferences" className="hover:text-white">
+              Browse Events
+            </Link>
+            <Link href="/research" className="hover:text-white">
+              Research
+            </Link>
+            <Link href="/blog" className="hover:text-white">
+              Blog
+            </Link>
+            <Link href="/contact" className="hover:text-white">
+              Contact Us
+            </Link>
+          </nav>
         </header>
 
         <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-5xl w-full mx-auto page-transition">

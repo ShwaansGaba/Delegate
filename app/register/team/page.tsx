@@ -8,6 +8,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 import { Row } from "@/components/ui/Row";
 import { CommitteePreference } from "@/lib/types";
+import { DELHI_NCR_SCHOOLS } from "@/lib/schools";
 
 interface TeamMember {
   name: string;
@@ -175,11 +176,30 @@ export default function SchoolTeamRegistrationPage() {
 
   return (
     <main
-      className="min-h-[100dvh] flex flex-col justify-between px-3.5 py-4 sm:px-8 sm:py-8 overflow-y-auto overflow-x-hidden pb-10 sm:pb-8 page-transition"
-      style={{ backgroundColor: primaryColor }}
-      data-bg-effect={bgEffect}
+      className="min-h-[100dvh] flex flex-col justify-between px-3.5 py-4 sm:px-8 sm:py-8 overflow-y-auto overflow-x-hidden pb-10 sm:pb-8 page-transition relative"
+      style={{
+        backgroundColor: primaryColor,
+        ...(event.branding?.backgroundImageUrl
+          ? {
+              backgroundImage: `linear-gradient(rgba(11, 27, 51, 0.72), rgba(11, 27, 51, 0.78)), url(${event.branding.backgroundImageUrl})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              backgroundAttachment: "fixed",
+            }
+          : {}),
+      }}
+      data-bg-effect={event.branding?.backgroundImageUrl ? "none" : bgEffect}
     >
       <div className="max-w-md w-full mx-auto flex-1 flex flex-col">
+        {event.branding?.logoUrl && (
+          <div className="flex justify-center pt-1 pb-2">
+            <img
+              src={event.branding.logoUrl}
+              alt={event.name || "Organization Logo"}
+              className="h-12 sm:h-14 w-auto max-w-[180px] object-contain rounded-xl bg-white/95 px-2.5 py-1 shadow-sm"
+            />
+          </div>
+        )}
         <ProgressBar
           currentStep={step === "delegates" ? 1 : 2}
           totalSteps={2}
@@ -240,11 +260,17 @@ export default function SchoolTeamRegistrationPage() {
               <div className="space-y-3">
                 <input
                   type="text"
+                  list="delhi-ncr-schools-team"
                   value={schoolName}
                   onChange={(e) => setSchoolName(e.target.value)}
-                  placeholder="School name"
+                  placeholder="Type school name..."
                   className="w-full bg-white text-[#0B1B33] rounded-2xl p-4 text-xl font-heading font-bold outline-none"
                 />
+                <datalist id="delhi-ncr-schools-team">
+                  {DELHI_NCR_SCHOOLS.map((s) => (
+                    <option key={s} value={s} />
+                  ))}
+                </datalist>
                 <input
                   type="text"
                   value={headDelegateName}

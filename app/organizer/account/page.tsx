@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useApp, BackgroundEffect } from "@/lib/AppContext";
 import { ConferenceBranding, EventModel } from "@/lib/types";
 import { formatDateDDMMYYYY } from "@/lib/dateUtils";
+import { readImageFileWithLimit } from "@/lib/imageUpload";
 import {
   User,
   Palette,
@@ -108,6 +109,9 @@ export default function OrganizerAccountPage() {
     initialBranding.cardStyle || "solid"
   );
   const [regMonogram, setRegMonogram] = useState(initialBranding.monogram || "D");
+  const [regLogoUrl, setRegLogoUrl] = useState(initialBranding.logoUrl || "");
+  const [regBgImageUrl, setRegBgImageUrl] = useState(initialBranding.backgroundImageUrl || "");
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [copiedLink, setCopiedLink] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -134,6 +138,8 @@ export default function OrganizerAccountPage() {
       setRegEffect(activeConf.branding.backgroundEffect || "none");
       setRegCardStyle(activeConf.branding.cardStyle || "solid");
       setRegMonogram(activeConf.branding.monogram || "D");
+      setRegLogoUrl(activeConf.branding.logoUrl || "");
+      setRegBgImageUrl(activeConf.branding.backgroundImageUrl || "");
     }
   }, [selectedConfId, activeConf]);
 
@@ -176,6 +182,8 @@ export default function OrganizerAccountPage() {
       backgroundEffect: regEffect,
       cardStyle: regCardStyle,
       monogram: regMonogram.trim().toUpperCase() || "D",
+      logoUrl: regLogoUrl || undefined,
+      backgroundImageUrl: regBgImageUrl || undefined,
     };
 
     updateEventBasics({
@@ -569,6 +577,88 @@ export default function OrganizerAccountPage() {
                   placeholder="e.g. UN, YMUN, DYS"
                   className="w-36 p-3 rounded-xl border border-neutral-200 text-base font-heading font-extrabold text-[#0B1B33] text-center tracking-widest outline-none focus:border-[#1560BD]"
                 />
+              </div>
+
+              {/* Logo & Background Image Uploads (Max 2 MB) */}
+              <div className="space-y-3 pt-1">
+                {uploadError && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-xs font-bold">
+                    {uploadError}
+                  </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 rounded-xl border border-neutral-200 bg-neutral-50 space-y-2">
+                    <div className="text-xs font-extrabold text-neutral-700 uppercase tracking-wider">
+                      School / Org Logo (≤ 2 MB)
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <label className="bg-[#1560BD] hover:bg-[#0F4C96] text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                        <span>Upload Logo</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            setUploadError(null);
+                            const res = await readImageFileWithLimit(file);
+                            if (res.error) setUploadError(res.error);
+                            else if (res.dataUrl) setRegLogoUrl(res.dataUrl);
+                          }}
+                        />
+                      </label>
+                      {regLogoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setRegLogoUrl("")}
+                          className="text-xs font-bold text-red-600 px-2 py-1 rounded bg-red-50 cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    {regLogoUrl && (
+                      <img src={regLogoUrl} alt="Logo" className="h-12 w-auto rounded bg-white p-1 border" />
+                    )}
+                  </div>
+
+                  <div className="p-3 rounded-xl border border-neutral-200 bg-neutral-50 space-y-2">
+                    <div className="text-xs font-extrabold text-neutral-700 uppercase tracking-wider">
+                      Link Background (≤ 2 MB)
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <label className="bg-[#1560BD] hover:bg-[#0F4C96] text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                        <span>Upload BG</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            setUploadError(null);
+                            const res = await readImageFileWithLimit(file);
+                            if (res.error) setUploadError(res.error);
+                            else if (res.dataUrl) setRegBgImageUrl(res.dataUrl);
+                          }}
+                        />
+                      </label>
+                      {regBgImageUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setRegBgImageUrl("")}
+                          className="text-xs font-bold text-red-600 px-2 py-1 rounded bg-red-50 cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    {regBgImageUrl && (
+                      <img src={regBgImageUrl} alt="Background" className="h-12 w-full rounded object-cover border" />
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* Portal Primary Color */}

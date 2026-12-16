@@ -8,19 +8,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { CredentialReview } from "@/components/mun/CredentialReview";
-
-const PRESET_SCHOOLS = [
-  "Delhi Public School",
-  "Delhi Presidency School",
-  "Delhi Model School",
-  "Delhi Heritage School",
-  "Modern School Barakhamba",
-  "The Mother's International School",
-  "Sanskriti School",
-  "Springdales School Pusa Road",
-  "The British School New Delhi",
-  "Vasant Valley School",
-];
+import { DELHI_NCR_SCHOOLS } from "@/lib/schools";
 
 export default function IndividualRegisterPage() {
   const router = useRouter();
@@ -61,7 +49,8 @@ export default function IndividualRegisterPage() {
   const [phone, setPhone] = useState("");
   const [school, setSchool] = useState("");
   const [classYear, setClassYear] = useState("12");
-  const [experienceMuns, setExperienceMuns] = useState(3);
+  const [experienceMunsInput, setExperienceMunsInput] = useState("0");
+  const experienceMuns = Math.max(0, parseInt(experienceMunsInput || "0", 10) || 0);
   const [schoolSearchQuery, setSchoolSearchQuery] = useState("");
 
   // Committee preferences
@@ -300,11 +289,32 @@ export default function IndividualRegisterPage() {
 
   return (
     <main
-      className="min-h-[100dvh] flex flex-col justify-between px-3.5 py-3 sm:px-8 sm:py-8 overflow-y-auto overflow-x-hidden pb-10 sm:pb-8 page-transition"
-      style={{ backgroundColor: primaryColor }}
-      data-bg-effect={bgEffect}
+      className="min-h-[100dvh] flex flex-col justify-between px-3.5 py-3 sm:px-8 sm:py-8 overflow-y-auto overflow-x-hidden pb-10 sm:pb-8 page-transition relative"
+      style={{
+        backgroundColor: primaryColor,
+        ...(event.branding?.backgroundImageUrl
+          ? {
+              backgroundImage: `linear-gradient(rgba(11, 27, 51, 0.72), rgba(11, 27, 51, 0.78)), url(${event.branding.backgroundImageUrl})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              backgroundAttachment: "fixed",
+            }
+          : {}),
+      }}
+      data-bg-effect={event.branding?.backgroundImageUrl ? "none" : bgEffect}
     >
       <div className="max-w-[420px] sm:max-w-md w-full mx-auto flex-1 flex flex-col justify-between">
+        {/* Custom Organization / School Logo at Top */}
+        {event.branding?.logoUrl && (
+          <div className="flex justify-center pt-1 pb-2">
+            <img
+              src={event.branding.logoUrl}
+              alt={event.name || "Organization Logo"}
+              className="h-12 sm:h-14 w-auto max-w-[180px] object-contain rounded-xl bg-white/95 px-2.5 py-1 shadow-sm"
+            />
+          </div>
+        )}
+
         {/* Progress bar with back arrow */}
         <ProgressBar
           currentStep={step}
@@ -388,11 +398,11 @@ export default function IndividualRegisterPage() {
 
                 {/* Suggestions ONLY when someone starts typing */}
                 {schoolSearchQuery.trim().length > 0 && (
-                  <div className="space-y-1.5 sm:space-y-2">
-                    {PRESET_SCHOOLS.filter((s) =>
+                  <div className="space-y-1.5 sm:space-y-2 max-h-56 overflow-y-auto">
+                    {DELHI_NCR_SCHOOLS.filter((s) =>
                       s.toLowerCase().includes(schoolSearchQuery.toLowerCase())
                     )
-                      .slice(0, 3)
+                      .slice(0, 6)
                       .map((s) => (
                         <button
                           key={s}
@@ -476,27 +486,23 @@ export default function IndividualRegisterPage() {
                 </div>
               </div>
 
-              {/* Experience */}
+              {/* Experience (Text / Numeric Input) */}
               <div className="pt-1">
                 <label className="block text-base sm:text-xl font-heading font-extrabold text-white mb-1.5">
-                  MUNs attended
+                  Past MUNs attended
                 </label>
-                <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-                  {[0, 1, 2, 3, 5].map((count) => (
-                    <button
-                      key={count}
-                      type="button"
-                      onClick={() => setExperienceMuns(count)}
-                      className={`h-10 sm:h-12 rounded-xl text-base sm:text-xl font-heading font-bold transition-colors cursor-pointer flex items-center justify-center ${
-                        experienceMuns === count
-                          ? "bg-white text-[#0B1B33]"
-                          : "border border-white/60 text-white hover:bg-white/10"
-                      }`}
-                    >
-                      {count === 5 ? "5+" : count}
-                    </button>
-                  ))}
-                </div>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={experienceMunsInput}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, "");
+                    setExperienceMunsInput(digits);
+                  }}
+                  placeholder="Enter number (e.g. 0, 3, 10)"
+                  className="w-full bg-white text-[#0B1B33] rounded-xl sm:rounded-2xl p-3 sm:p-4 text-base sm:text-lg font-heading font-bold outline-none placeholder:text-neutral-400 input-smooth focus:ring-4 focus:ring-blue-300"
+                />
               </div>
             </div>
 

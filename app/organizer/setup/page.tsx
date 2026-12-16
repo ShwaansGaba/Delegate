@@ -26,6 +26,7 @@ import {
 } from "@/lib/registrationLinks";
 import { formatDateDDMMYYYY, formatRangeDDMMYYYY } from "@/lib/dateUtils";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { readImageFileWithLimit } from "@/lib/imageUpload";
 
 type SetupStep = "basics" | "committees" | "portfolios" | "rules" | "publish";
 
@@ -135,7 +136,11 @@ export default function OrganizerSetupPage() {
   const [deadlineDate, setDeadlineDate] = useState(event.deadlineDate || "");
   const [venue, setVenue] = useState(event.venue || "");
   const [city, setCity] = useState(event.city || "");
+  const [secGenPhone, setSecGenPhone] = useState(event.secGenPhone || "");
   const [bannerUrl, setBannerUrl] = useState(event.bannerUrl || event.imageUrl || "");
+  const [regBgImageUrl, setRegBgImageUrl] = useState(event.branding?.backgroundImageUrl || "");
+  const [regLogoUrl, setRegLogoUrl] = useState(event.branding?.logoUrl || "");
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [fee, setFee] = useState(event.fee ? event.fee.toString() : "1500");
   const [schoolFee, setSchoolFee] = useState(
     event.schoolFeePerStudent ? event.schoolFeePerStudent.toString() : "1200"
@@ -152,7 +157,10 @@ export default function OrganizerSetupPage() {
       setDeadlineDate(event.deadlineDate || "");
       setVenue(event.venue || "");
       setCity(event.city || "");
+      setSecGenPhone(event.secGenPhone || "");
       setBannerUrl(event.bannerUrl || event.imageUrl || "");
+      setRegBgImageUrl(event.branding?.backgroundImageUrl || "");
+      setRegLogoUrl(event.branding?.logoUrl || "");
       setFee(event.fee ? event.fee.toString() : "1500");
       setSchoolFee(
         event.schoolFeePerStudent ? event.schoolFeePerStudent.toString() : "1200"
@@ -296,12 +304,18 @@ export default function OrganizerSetupPage() {
       dateTo,
       venue: venue.trim(),
       city: city.trim(),
+      secGenPhone: secGenPhone.trim() || undefined,
       fee: Math.max(0, Number(fee) || 0),
       schoolFeePerStudent: Math.max(0, Number(schoolFee) || 0),
       deadline: computedDeadline,
       deadlineDate,
-      bannerUrl: bannerUrl.trim(),
-      imageUrl: bannerUrl.trim(),
+      bannerUrl: bannerUrl.trim() || undefined,
+      imageUrl: bannerUrl.trim() || undefined,
+      branding: {
+        ...event.branding,
+        backgroundImageUrl: regBgImageUrl || undefined,
+        logoUrl: regLogoUrl || undefined,
+      },
     });
     setCurrentStep("committees");
   };
@@ -796,18 +810,173 @@ export default function OrganizerSetupPage() {
 
             <div>
               <label className="block text-xs sm:text-sm font-bold text-neutral-700 mb-1">
-                Poster / Banner Image URL <span className="text-gray-400 font-normal">(Optional)</span>
+                Secretary-General Contact Number <span className="text-gray-400 font-normal">(Optional)</span>
               </label>
               <input
-                type="url"
-                value={bannerUrl}
-                onChange={(e) => setBannerUrl(e.target.value)}
-                placeholder="e.g. https://example.com/mun-poster.jpg"
+                type="tel"
+                value={secGenPhone}
+                onChange={(e) => setSecGenPhone(e.target.value)}
+                placeholder="e.g. +91 98765 43210"
                 className="w-full bg-neutral-100 rounded-xl px-3.5 py-2.5 sm:py-3 text-sm sm:text-base font-semibold outline-none focus:ring-2 focus:ring-[#1560BD]"
               />
               <p className="text-[11px] sm:text-xs text-neutral-500 mt-1">
-                Shown on the public conferences page card. If left empty, an editorial graphic poster is generated automatically.
+                Displayed on the public Browse Events page so interested delegates can reach your Secretariat.
               </p>
+            </div>
+
+            {uploadError && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold">
+                {uploadError}
+              </div>
+            )}
+
+            {/* MUN Poster / Banner Upload (Max 2MB) */}
+            <div className="space-y-2 pt-2 border-t border-neutral-100">
+              <label className="block text-xs sm:text-sm font-bold text-neutral-700">
+                MUN Poster / Banner Image <span className="text-gray-400 font-normal">(Optional, Max 2 MB)</span>
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <label className="inline-flex items-center justify-center bg-[#EAF1FB] hover:bg-[#D6E6F9] text-[#1560BD] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer shrink-0">
+                  <span>Upload Poster (≤ 2 MB)</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setUploadError(null);
+                      const res = await readImageFileWithLimit(file);
+                      if (res.error) setUploadError(res.error);
+                      else if (res.dataUrl) setBannerUrl(res.dataUrl);
+                    }}
+                  />
+                </label>
+                <input
+                  type="url"
+                  value={bannerUrl.startsWith("data:") ? "" : bannerUrl}
+                  onChange={(e) => {
+                    setUploadError(null);
+                    setBannerUrl(e.target.value);
+                  }}
+                  placeholder="Or paste an image URL..."
+                  className="flex-1 bg-neutral-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-[#1560BD]"
+                />
+                {bannerUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setBannerUrl("")}
+                    className="text-xs font-bold text-red-600 hover:text-red-700 px-3 py-2 rounded-xl bg-red-50 cursor-pointer shrink-0"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              {bannerUrl && (
+                <img
+                  src={bannerUrl}
+                  alt="MUN Banner Preview"
+                  className="h-24 w-auto rounded-xl object-cover border border-neutral-200 mt-1"
+                />
+              )}
+              <p className="text-[11px] sm:text-xs text-neutral-500">
+                Shown on the public Browse Events card and event details sheet.
+              </p>
+            </div>
+
+            {/* Custom Registration Link Branding (Logo + BG Image, Max 2MB each) */}
+            <div className="pt-2 border-t border-neutral-100 space-y-3">
+              <div className="text-xs sm:text-sm font-extrabold text-[#1560BD] uppercase tracking-wider">
+                Customize Registration Link (Optional, Max 2 MB each)
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-3 space-y-2">
+                  <div className="text-xs font-bold text-neutral-700">
+                    Organization / School Logo
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <label className="inline-flex items-center justify-center bg-[#1560BD] hover:bg-[#0F4C96] text-white font-bold text-xs px-3 py-2 rounded-lg cursor-pointer">
+                      <span>Upload Logo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setUploadError(null);
+                          const res = await readImageFileWithLimit(file);
+                          if (res.error) setUploadError(res.error);
+                          else if (res.dataUrl) setRegLogoUrl(res.dataUrl);
+                        }}
+                      />
+                    </label>
+                    {regLogoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setRegLogoUrl("")}
+                        className="text-xs font-bold text-red-600 px-2 py-1 rounded-lg bg-red-50 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  {regLogoUrl && (
+                    <img
+                      src={regLogoUrl}
+                      alt="School Logo Preview"
+                      className="h-14 w-auto rounded-lg object-contain bg-white p-1 border border-neutral-200"
+                    />
+                  )}
+                  <p className="text-[11px] text-neutral-500">
+                    Appears at the top of your registration link.
+                  </p>
+                </div>
+
+                <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-3 space-y-2">
+                  <div className="text-xs font-bold text-neutral-700">
+                    Registration Background Image
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <label className="inline-flex items-center justify-center bg-[#1560BD] hover:bg-[#0F4C96] text-white font-bold text-xs px-3 py-2 rounded-lg cursor-pointer">
+                      <span>Upload BG</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setUploadError(null);
+                          const res = await readImageFileWithLimit(file);
+                          if (res.error) setUploadError(res.error);
+                          else if (res.dataUrl) setRegBgImageUrl(res.dataUrl);
+                        }}
+                      />
+                    </label>
+                    {regBgImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setRegBgImageUrl("")}
+                        className="text-xs font-bold text-red-600 px-2 py-1 rounded-lg bg-red-50 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  {regBgImageUrl && (
+                    <img
+                      src={regBgImageUrl}
+                      alt="Registration Background Preview"
+                      className="h-14 w-full rounded-lg object-cover border border-neutral-200"
+                    />
+                  )}
+                  <p className="text-[11px] text-neutral-500">
+                    Displayed behind your delegate registration flow.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 

@@ -48,6 +48,8 @@ export interface ConferenceBranding {
   backgroundEffect?: "none" | "polka-dots" | "lines" | "grid" | "blur";
   cardStyle?: "solid" | "glass" | "minimal";
   monogram?: string;
+  backgroundImageUrl?: string;
+  logoUrl?: string;
 }
 
 export interface EventModel {
@@ -62,6 +64,7 @@ export interface EventModel {
   dateTo?: string;
   venue: string;
   city?: string;
+  secGenPhone?: string;
   fee: number; // Individual delegation fee
   schoolFeePerStudent?: number; // School delegation fee (per student)
   deadline: string;

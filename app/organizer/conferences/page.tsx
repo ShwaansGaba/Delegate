@@ -252,6 +252,68 @@ export default function MyConferencesPage() {
         );
       })()}
 
+      {/* Quick Resources & Platform Links */}
+      <section className="pt-4 sm:pt-6 border-t border-white/15 space-y-4">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-white">
+            Explore Delegato
+          </h2>
+          <p className="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">
+            Jump to public conference listings, MUN research guides, weekly articles, or support.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <Link
+            href="/conferences"
+            className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-4 sm:p-5 transition-colors block"
+          >
+            <div className="font-heading font-extrabold text-lg text-[#FFD23F]">
+              Browse Events →
+            </div>
+            <p className="text-xs sm:text-sm text-blue-100 mt-1">
+              See how public MUNs appear to delegates across cities.
+            </p>
+          </Link>
+
+          <Link
+            href="/research"
+            className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-4 sm:p-5 transition-colors block"
+          >
+            <div className="font-heading font-extrabold text-lg text-[#FFD23F]">
+              MUN Research →
+            </div>
+            <p className="text-xs sm:text-sm text-blue-100 mt-1">
+              UN treaties, committee briefs, and ROP resources.
+            </p>
+          </Link>
+
+          <Link
+            href="/blog"
+            className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-4 sm:p-5 transition-colors block"
+          >
+            <div className="font-heading font-extrabold text-lg text-[#FFD23F]">
+              Weekly Blog →
+            </div>
+            <p className="text-xs sm:text-sm text-blue-100 mt-1">
+              Tips for Secretariats, allotment fairness, and school teams.
+            </p>
+          </Link>
+
+          <Link
+            href="/contact"
+            className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-4 sm:p-5 transition-colors block"
+          >
+            <div className="font-heading font-extrabold text-lg text-[#FFD23F]">
+              Contact Us →
+            </div>
+            <p className="text-xs sm:text-sm text-blue-100 mt-1">
+              Need help setting up your MUN? Message our Delhi team.
+            </p>
+          </Link>
+        </div>
+      </section>
+
       {/* Delete Conference Confirmation Modal */}
       {confToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">

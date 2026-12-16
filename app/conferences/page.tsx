@@ -7,7 +7,7 @@ import { useApp } from "@/lib/AppContext";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { DelegatoIcon, DelegatoHorizontalLogo } from "@/components/ui/DelegatoBrand";
 import { formatDateDDMMYYYY, formatRangeDDMMYYYY } from "@/lib/dateUtils";
-import { Search, X, MapPin, Calendar, Users, Award, ChevronDown, User, Check, ExternalLink, LocateFixed } from "lucide-react";
+import { Search, X, MapPin, Calendar, Users, Award, ChevronDown, User, Check, ExternalLink, LocateFixed, Phone } from "lucide-react";
 
 interface ConferenceItem {
   id: string;
@@ -22,6 +22,7 @@ interface ConferenceItem {
   deadline?: string;
   deadline_date?: string;
   status?: string;
+  sec_gen_phone?: string;
   banner_url?: string;
   bannerUrl?: string;
   image_url?: string;
@@ -145,7 +146,8 @@ export default function AvailableConferencesPage() {
                   deadline: ev.deadline,
                   deadline_date: ev.deadline_date,
                   status: ev.status,
-                  banner_url: ev.banner_url || ev.bannerUrl || ev.image_url || ev.imageUrl,
+                  sec_gen_phone: ev.sec_gen_phone || ev.rules?.secGenPhone || "",
+                  banner_url: ev.banner_url || ev.bannerUrl || ev.image_url || ev.imageUrl || ev.rules?.bannerUrl,
                   committees: evComms,
                 });
               }
@@ -181,7 +183,8 @@ export default function AvailableConferencesPage() {
                       deadline: c.deadline,
                       deadline_date: c.deadline_date || (c as unknown as { deadlineDate?: string }).deadlineDate,
                       status: c.status,
-                      banner_url: c.banner_url || (c as unknown as { bannerUrl?: string }).bannerUrl || (c as unknown as { imageUrl?: string }).imageUrl,
+                      sec_gen_phone: c.sec_gen_phone || (c as unknown as { secGenPhone?: string }).secGenPhone || (c as unknown as { rules?: { secGenPhone?: string } }).rules?.secGenPhone,
+                      banner_url: c.banner_url || (c as unknown as { bannerUrl?: string }).bannerUrl || (c as unknown as { imageUrl?: string }).imageUrl || (c as unknown as { rules?: { bannerUrl?: string } }).rules?.bannerUrl,
                     });
                   }
                 });
@@ -205,6 +208,7 @@ export default function AvailableConferencesPage() {
           school_fee_per_student: event.schoolFeePerStudent,
           deadline: event.deadline,
           status: event.status,
+          sec_gen_phone: event.secGenPhone,
           banner_url: event.bannerUrl || event.imageUrl,
           committees: committees.map((c) => ({
             id: c.id,
@@ -1122,70 +1126,225 @@ export default function AvailableConferencesPage() {
       </div>
 
       {/* ========================================================
-          REGISTRATION MODE MODAL
+          BOOKMYSHOW / DISTRICT-STYLE BOTTOM SLIDE-UP EVENT SHEET
       ======================================================== */}
-      {selectedConfForModal && (
-        <div className="fixed inset-0 z-50 bg-[#0B1B33]/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-[#0B1B33] border border-gray-200 shadow-2xl animate-slideUp">
-            <h3 className="text-2xl font-heading font-extrabold mb-1 text-[#0B1B33]">
-              Choose Registration Type
-            </h3>
-            <p className="text-gray-500 text-xs sm:text-sm mb-5 font-medium">
-              Event: <span className="font-mono text-xs bg-slate-100 p-1 rounded font-bold text-[#1560BD] break-all">{selectedConfForModal}</span>
-            </p>
+      {selectedConfForModal && (() => {
+        const activeModalConf = conferences.find((c) => c.id === selectedConfForModal);
+        const seatsOpen = activeModalConf ? getSeatsLeft(activeModalConf) : 0;
 
-            <div className="space-y-3 sm:space-y-4">
-              <button
-                type="button"
-                onClick={() => router.push(`/register?event=${encodeURIComponent(selectedConfForModal)}`)}
-                className="w-full p-4 sm:p-5 text-left border-2 border-gray-200 hover:border-[#1560BD] rounded-2xl transition-all duration-200 hover:bg-blue-50/50 cursor-pointer group"
-              >
-                <div className="text-lg sm:text-xl font-heading font-extrabold text-[#0B1B33] group-hover:text-[#1560BD]">
-                  Individual Delegate
-                </div>
-                <div className="text-xs sm:text-sm text-gray-500 font-medium mt-1">
-                  Pick committee preferences and submit your portfolio preferences directly.
-                </div>
-              </button>
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-[#0B1B33]/80 backdrop-blur-sm flex items-end justify-center animate-fadeIn"
+            onClick={() => setSelectedConfForModal(null)}
+          >
+            <div
+              className="bg-white rounded-t-3xl w-full max-w-2xl text-[#0B1B33] border-t border-gray-200 shadow-2xl max-h-[92dvh] overflow-y-auto animate-slideUp"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Drag Handle */}
+              <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm px-5 pt-3 pb-2 flex items-center justify-between border-b border-neutral-100 rounded-t-3xl">
+                <div className="w-12 h-1.5 bg-neutral-300 rounded-full mx-auto" />
+                <button
+                  type="button"
+                  onClick={() => setSelectedConfForModal(null)}
+                  className="p-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-[#0B1B33] cursor-pointer"
+                  aria-label="Close event details"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => router.push(`/register/team?event=${encodeURIComponent(selectedConfForModal)}`)}
-                className="w-full p-4 sm:p-5 text-left border-2 border-gray-200 hover:border-[#1560BD] rounded-2xl transition-all duration-200 hover:bg-blue-50/50 cursor-pointer group"
-              >
-                <div className="text-lg sm:text-xl font-heading font-extrabold text-[#0B1B33] group-hover:text-[#1560BD]">
-                  School Delegation Team
+              {/* Event Banner */}
+              {activeModalConf?.banner_url ? (
+                <div className="relative h-48 sm:h-60 w-full bg-[#0B1B33]">
+                  <img
+                    src={activeModalConf.banner_url}
+                    alt={activeModalConf.name}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                  <div className="absolute bottom-4 left-5 right-5 text-white">
+                    <h3 className="text-2xl sm:text-3xl font-heading font-extrabold leading-tight">
+                      {activeModalConf.name}
+                    </h3>
+                  </div>
                 </div>
-                <div className="text-xs sm:text-sm text-gray-500 font-medium mt-1">
-                  Head delegate or teacher coordinator registering multiple delegates with discounted fees.
+              ) : (
+                <div className="bg-[#1560BD] px-5 sm:px-7 py-6 text-white">
+                  <span className="inline-block bg-[#FFD23F] text-[#0B1B33] text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md mb-2">
+                    {activeModalConf?.status === "paused" ? "Registrations Paused" : "Open for Registration"}
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-heading font-extrabold leading-tight">
+                    {activeModalConf?.name || selectedConfForModal}
+                  </h3>
                 </div>
-              </button>
-            </div>
+              )}
 
-            <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => {
-                  const link = `${window.location.origin}${window.location.pathname.startsWith("/Delegate") ? "/Delegate" : ""}/register?event=${encodeURIComponent(selectedConfForModal)}`;
-                  navigator.clipboard?.writeText(link);
-                  alert("Conference registration link copied!");
-                }}
-                className="text-[#1560BD] font-bold text-xs sm:text-sm underline cursor-pointer"
-              >
-                Copy registration link
-              </button>
+              {/* Sheet Body */}
+              <div className="p-5 sm:p-7 space-y-6">
+                {/* Key Meta Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div className="bg-[#F4F8FE] border border-[#D6E6F9] rounded-2xl p-3.5 flex items-start gap-3">
+                    <Calendar className="w-5 h-5 text-[#1560BD] shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-xs font-bold uppercase text-neutral-500">Dates &amp; Deadline</div>
+                      <div className="font-bold text-[#0B1B33] mt-0.5">
+                        {formatDateDDMMYYYY(activeModalConf?.dates) || "Upcoming"}
+                      </div>
+                      {activeModalConf?.deadline && (
+                        <div className="text-xs text-neutral-600 mt-0.5">
+                          Apply by {formatDateDDMMYYYY(activeModalConf.deadline)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => setSelectedConfForModal(null)}
-                className="text-gray-500 hover:text-gray-800 font-bold text-sm sm:text-base px-3 py-1.5 cursor-pointer"
-              >
-                Cancel
-              </button>
+                  <div className="bg-[#F4F8FE] border border-[#D6E6F9] rounded-2xl p-3.5 flex items-start gap-3">
+                    <MapPin className="w-5 h-5 text-[#1560BD] shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-xs font-bold uppercase text-neutral-500">Venue &amp; City</div>
+                      <div className="font-bold text-[#0B1B33] mt-0.5">
+                        {activeModalConf?.venue || "TBA"}
+                      </div>
+                      {activeModalConf?.city && (
+                        <div className="text-xs text-neutral-600 mt-0.5">{activeModalConf.city}</div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pricing & Availability Strip */}
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-neutral-50 border border-neutral-200 rounded-2xl p-4">
+                  <div>
+                    <div className="text-xs font-bold uppercase text-neutral-500">Individual Fee</div>
+                    <div className="text-xl font-heading font-extrabold text-[#0B1B33]">
+                      ₹{(activeModalConf?.fee || 1500).toLocaleString("en-IN")}
+                    </div>
+                  </div>
+                  {activeModalConf?.school_fee_per_student ? (
+                    <div>
+                      <div className="text-xs font-bold uppercase text-neutral-500">School Team</div>
+                      <div className="text-xl font-heading font-extrabold text-[#0B1B33]">
+                        ₹{activeModalConf.school_fee_per_student.toLocaleString("en-IN")}/student
+                      </div>
+                    </div>
+                  ) : null}
+                  <div className="text-right">
+                    <div className="text-xs font-bold uppercase text-neutral-500">Availability</div>
+                    <div className="text-base font-extrabold text-emerald-700">
+                      {seatsOpen} seats open
+                    </div>
+                  </div>
+                </div>
+
+                {/* Optional Sec Gen Contact Number */}
+                {activeModalConf?.sec_gen_phone && (
+                  <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <Phone className="w-5 h-5 text-[#B45309] shrink-0" />
+                      <div>
+                        <div className="text-xs font-bold uppercase text-[#B45309]">
+                          Secretary-General Contact
+                        </div>
+                        <div className="text-base font-heading font-extrabold text-[#0B1B33]">
+                          {activeModalConf.sec_gen_phone}
+                        </div>
+                      </div>
+                    </div>
+                    <a
+                      href={`tel:${activeModalConf.sec_gen_phone.replace(/\s+/g, "")}`}
+                      className="bg-[#FFD23F] hover:bg-yellow-400 text-[#0B1B33] font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shrink-0"
+                    >
+                      Call Sec Gen
+                    </a>
+                  </div>
+                )}
+
+                {/* Committees Overview */}
+                {activeModalConf?.committees && activeModalConf.committees.length > 0 && (
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">
+                      Committees ({activeModalConf.committees.length})
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {activeModalConf.committees.map((comm) => {
+                        const openCount = comm.portfolios
+                          ? comm.portfolios.filter((p) => p.status === "open").length
+                          : comm.total_seats;
+                        return (
+                          <span
+                            key={comm.id}
+                            className="bg-[#EAF1FB] text-[#0B1B33] border border-[#C6DCF7] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold"
+                          >
+                            {comm.name} <span className="text-[#1560BD]">({openCount} open)</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Registration Action Cards */}
+                <div className="space-y-3 pt-1">
+                  <div className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+                    Choose Registration Mode
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/register?event=${encodeURIComponent(selectedConfForModal)}`)}
+                      className="p-4 text-left border-2 border-[#1560BD] bg-[#F4F8FE] hover:bg-[#EAF1FB] rounded-2xl transition-colors cursor-pointer"
+                    >
+                      <div className="text-base sm:text-lg font-heading font-extrabold text-[#0B1B33]">
+                        Individual Delegate →
+                      </div>
+                      <div className="text-xs text-neutral-600 font-medium mt-1">
+                        Rank 3 committees &amp; portfolios directly.
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/register/team?event=${encodeURIComponent(selectedConfForModal)}`)}
+                      className="p-4 text-left border-2 border-neutral-200 hover:border-[#1560BD] bg-white hover:bg-neutral-50 rounded-2xl transition-colors cursor-pointer"
+                    >
+                      <div className="text-base sm:text-lg font-heading font-extrabold text-[#0B1B33]">
+                        School Team →
+                      </div>
+                      <div className="text-xs text-neutral-600 font-medium mt-1">
+                        Register multiple delegates as a school delegation.
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Footer Copy Link */}
+                <div className="pt-3 border-t border-neutral-100 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const link = `${window.location.origin}${window.location.pathname.startsWith("/Delegate") ? "/Delegate" : ""}/register?event=${encodeURIComponent(selectedConfForModal)}`;
+                      navigator.clipboard?.writeText(link);
+                      alert("Conference registration link copied!");
+                    }}
+                    className="text-[#1560BD] font-bold text-xs sm:text-sm underline cursor-pointer"
+                  >
+                    Copy registration link
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedConfForModal(null)}
+                    className="text-neutral-500 hover:text-neutral-800 font-bold text-sm px-3 py-1.5 cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </main>
   );
 }
